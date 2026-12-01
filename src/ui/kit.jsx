@@ -20,8 +20,8 @@ export function Back({ title, sub, right }) {
   return (
     <>
       <div className="bar">
-        <button className="back" onClick={pop} aria-label="Wapas">
-          <ChevronLeft size={22} /> Wapas
+        <button className="back" onClick={pop} aria-label="Back">
+          <ChevronLeft size={22} /> Back
         </button>
         {right}
       </div>
@@ -44,7 +44,7 @@ export function SheetHead({ title }) {
       <div className="sheet-grab"><i /></div>
       <div className="sheet-head">
         <h2>{title}</h2>
-        <button className="icon-btn" onClick={close} aria-label="Band karo" onPointerDown={(e) => e.stopPropagation()}>
+        <button className="icon-btn" onClick={close} aria-label="Close" onPointerDown={(e) => e.stopPropagation()}>
           <X size={20} />
         </button>
       </div>
@@ -120,7 +120,7 @@ export function UtilBar({ value }) {
   return (
     <div className="util">
       <div className="row between tiny">
-        <span>Limit use</span>
+        <span>Limit used</span>
         <b style={{ color: p > 50 ? "var(--coral)" : p > 30 ? "var(--sun)" : "var(--mint)" }}>{p}%</b>
       </div>
       <div className="util-bar">

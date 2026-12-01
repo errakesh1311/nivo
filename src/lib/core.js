@@ -6,13 +6,13 @@ export const NETS = ["Visa", "Mastercard", "RuPay", "Amex", "Diners Club", "Othe
 export const BANKS = ["HDFC Bank", "SBI Card", "ICICI Bank", "Axis Bank", "Kotak Mahindra Bank", "IndusInd Bank", "American Express", "IDFC FIRST Bank", "AU Small Finance Bank", "Yes Bank", "RBL Bank", "HSBC", "Standard Chartered", "Federal Bank", "BOBCARD", "Other"];
 export const CATS = [
   { id: "online", label: "Online shopping", short: "Online" },
-  { id: "dining", label: "Khana & dining", short: "Khana" },
-  { id: "grocery", label: "Grocery", short: "Grocery" },
-  { id: "fuel", label: "Petrol / fuel", short: "Fuel" },
+  { id: "dining", label: "Dining & food", short: "Dining" },
+  { id: "grocery", label: "Groceries", short: "Grocery" },
+  { id: "fuel", label: "Fuel", short: "Fuel" },
   { id: "travel", label: "Travel", short: "Travel" },
-  { id: "bills", label: "Bills & recharge", short: "Bills" },
+  { id: "bills", label: "Bills & recharges", short: "Bills" },
   { id: "upi", label: "UPI scan & pay", short: "UPI" },
-  { id: "other", label: "Baaki sab", short: "Baaki" },
+  { id: "other", label: "Everything else", short: "Other" },
 ];
 export const RATE_KEYS = ["base", "online", "dining", "grocery", "fuel", "travel", "bills", "upi"];
 export const COLORS = ["indigo", "midnight", "mint", "coral", "sun", "ocean", "rose", "graphite"];
@@ -33,6 +33,7 @@ export const parseKey = (k) => { const [y, m, dd] = String(k).split("-").map(Num
 export const isKey = (k) => typeof k === "string" && /^\d{4}-\d\d-\d\d$/.test(k) && !isNaN(parseKey(k));
 export const monthKey = (d) => key(d).slice(0, 7);
 export const today = () => d0(new Date());
+export const ord = (n) => { const s = ["th", "st", "nd", "rd"], v = n % 100; return n + (s[(v - 20) % 10] || s[v] || s[0]); };
 
 /* ---------- billing cycle ---------- */
 // Next due date on or after t.
@@ -159,12 +160,12 @@ export const streak = (cards, bills, t) => {
   return n;
 };
 export const badges = (st) => [
-  { id: "first", label: "Pehla on-time bill", hint: "Ek bill due date se pehle bharo", got: st.onTime >= 1 },
-  { id: "five", label: "5 bills on-time", hint: "5 bills time pe bharo", got: st.onTime >= 5 },
-  { id: "streak3", label: "Streak 3", hint: "Lagataar 3 bills time pe", got: st.streak >= 3 },
-  { id: "tracker", label: "Kharcha tracker", hint: "10 kharche note karo", got: st.spends >= 10 },
-  { id: "util", label: "Utilization champ", hint: "Har card 30% se neeche", got: st.utilOk },
-  { id: "score", label: "Score watcher", hint: "Credit score note karo", got: st.scores >= 1 },
+  { id: "first", label: "First on-time bill", hint: "Pay a bill before its due date", got: st.onTime >= 1 },
+  { id: "five", label: "5 bills on time", hint: "Pay 5 bills on time", got: st.onTime >= 5 },
+  { id: "streak3", label: "3-bill streak", hint: "Pay 3 bills on time in a row", got: st.streak >= 3 },
+  { id: "tracker", label: "Spend tracker", hint: "Log 10 spends", got: st.spends >= 10 },
+  { id: "util", label: "Limit champ", hint: "Keep every card under 30%", got: st.utilOk },
+  { id: "score", label: "Score watcher", hint: "Log your credit score", got: st.scores >= 1 },
 ];
 
 /* ---------- reminders ---------- */
@@ -172,13 +173,14 @@ export const label = (c) => `${c.bank}${c.name ? " " + c.name : ""} ••${c.l4
 export const nick = (c) => `${c.name || shortBank(c.bank)} ••${c.l4}`;
 export const shortBank = (b) => (b === "American Express" ? "Amex" : String(b || "").split(" ")[0]);
 const ymd = (d) => key(d).replace(/-/g, "");
+const nDays = (n) => `${n} ${n === 1 ? "day" : "days"}`;
 export const gcalUrl = (c, t) => {
   const r = remDate(c, t);
   const p = new URLSearchParams({
     action: "TEMPLATE",
-    text: `Card bill bharo: ${label(c)}`,
+    text: `Pay card bill: ${label(c)}`,
     dates: `${ymd(r)}/${ymd(addD(r, 1))}`,
-    details: `${label(c)} ka bill har mahine ${c.due} tarikh ko due hota hai. Ye reminder ${c.rem} din pehle ka hai.`,
+    details: `The ${label(c)} bill is due on the ${ord(c.due)} of every month. This reminder comes ${nDays(c.rem)} early.`,
     recur: rrule(c),
   });
   return "https://calendar.google.com/calendar/render?" + p;
@@ -187,28 +189,28 @@ const icsEsc = (s) => String(s).replace(/\\/g, "\\\\").replace(/[;,]/g, (m) => "
 const icsFold = (line) => { const out = []; let s = line; while (s.length > 72) { out.push(s.slice(0, 72)); s = " " + s.slice(72); } out.push(s); return out.join("\r\n"); };
 export const icsFile = (cards, t, stamp = new Date()) => {
   const st = stamp.toISOString().replace(/[-:]/g, "").replace(/\.\d+/, "");
-  const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//CardDost//Reminders//EN", "CALSCALE:GREGORIAN"];
+  const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Nivo//Reminders//EN", "CALSCALE:GREGORIAN"];
   for (const c of cards) {
     const u = upcoming(c, t);
     lines.push("BEGIN:VEVENT", `UID:${c.id}@carddost`, `DTSTAMP:${st}`, `DTSTART;VALUE=DATE:${ymd(u)}`, `DTEND;VALUE=DATE:${ymd(addD(u, 1))}`,
       c.due >= 29 ? `RRULE:FREQ=MONTHLY;BYMONTHDAY=${Array.from({ length: c.due - 27 }, (_, i) => 28 + i).join(",")};BYSETPOS=-1` : `RRULE:FREQ=MONTHLY;BYMONTHDAY=${c.due}`,
       icsFold(`SUMMARY:${icsEsc("Credit card bill due: " + label(c))}`),
-      icsFold(`DESCRIPTION:${icsEsc("Time pe bharo, late fee aur interest se bacho. (CardDost)")}`),
-      "BEGIN:VALARM", "ACTION:DISPLAY", icsFold(`DESCRIPTION:${icsEsc(label(c) + " bill " + c.rem + " din me due")}`), `TRIGGER:-P${c.rem}D`, "END:VALARM", "END:VEVENT");
+      icsFold(`DESCRIPTION:${icsEsc("Pay on time to avoid late fees and interest. (Nivo)")}`),
+      "BEGIN:VALARM", "ACTION:DISPLAY", icsFold(`DESCRIPTION:${icsEsc(label(c) + " bill due in " + nDays(c.rem))}`), `TRIGGER:-P${c.rem}D`, "END:VALARM", "END:VEVENT");
   }
   lines.push("END:VCALENDAR");
   return lines.join("\r\n") + "\r\n";
 };
-export const waText = (c, t, fmt) => `Reminder: ${label(c)} ka credit card bill har mahine ${c.due} tarikh ko due hota hai. Agla due: ${fmt(upcoming(c, t))}.`;
+export const waText = (c, t, fmt) => `Reminder: my ${label(c)} credit card bill is due on the ${ord(c.due)} of every month. Next due: ${fmt(upcoming(c, t))}.`;
 
 // What the service worker needs to show reminders while the app is closed.
 export const reminderSnapshot = (cards, bills, t) =>
   duesList(cards, bills, t)
     .filter((s) => !s.paid && !s.c.demo)
-    .map((s) => ({ id: s.c.id + ":" + key(s.u), kind: "due", title: s.left <= 0 ? "Aaj bill due hai" : s.left === 1 ? "Kal bill due hai" : `${s.left} din me bill due`, body: `${label(s.c)} · due ${s.u.getDate()}/${s.u.getMonth() + 1}`, due: key(s.u), from: key(addD(s.u, -s.c.rem)) }))
+    .map((s) => ({ id: s.c.id + ":" + key(s.u), kind: "due", title: s.left <= 0 ? "Bill due today" : s.left === 1 ? "Bill due tomorrow" : `Bill due in ${s.left} days`, body: `${label(s.c)} · due ${s.u.getDate()}/${s.u.getMonth() + 1}`, due: key(s.u), from: key(addD(s.u, -s.c.rem)) }))
     .concat(
       cards.map((c) => cardStatus(c, bills, t)).filter((s) => s.overdue && !s.c.demo)
-        .map((s) => ({ id: s.c.id + ":" + key(s.overdue.due) + ":late", kind: "late", title: "Bill overdue hai", body: `${label(s.c)} · jaldi bharo, late fee bachao`, due: key(s.overdue.due), from: key(s.overdue.due) })),
+        .map((s) => ({ id: s.c.id + ":" + key(s.overdue.due) + ":late", kind: "late", title: "Bill overdue", body: `${label(s.c)} · pay soon to avoid late fees`, due: key(s.overdue.due), from: key(s.overdue.due) })),
     );
 
 /* ---------- validation (backup restore, storage) ---------- */

@@ -58,9 +58,9 @@ function ArtCoins() {
 }
 
 const SLIDES = [
-  { art: ArtCards, h: "Saare credit cards, ek jagah", p: "Due dates, bills, limit aur kharcha, sab ek screen pe." },
-  { art: ArtBell, h: "Late fee ko bolo bye", p: "Due date se pehle reminder. Calendar aur WhatsApp pe bhi." },
-  { art: ArtCoins, h: "Har kharche pe sahi card", p: `Kaunsa card zyada reward dega, ${APP.name} batayega. Time pe bharo, ${APP.coins} kamao.` },
+  { art: ArtCards, h: "All your credit cards, in one place", p: "Due dates, bills, limits and spends, all on one screen." },
+  { art: ArtBell, h: "Say goodbye to late fees", p: "Reminders before every due date, on your calendar and WhatsApp too." },
+  { art: ArtCoins, h: "The right card for every spend", p: `${APP.name} tells you which card earns the most. Pay on time and earn ${APP.coins}.` },
 ];
 
 export default function Onboarding() {
@@ -111,30 +111,30 @@ export default function Onboarding() {
               <h1>{S.h}</h1>
               <p className="lead">{S.p}</p>
               <div className="dots">{SLIDES.map((_, i) => <i key={i} className={i === slide ? "on" : ""} />)}</div>
-              <button className="btn block" onClick={() => (slide < SLIDES.length - 1 ? setSlide(slide + 1) : setStep(1))}>{slide < SLIDES.length - 1 ? "Aage" : "Shuru karein"}</button>
+              <button className="btn block" onClick={() => (slide < SLIDES.length - 1 ? setSlide(slide + 1) : setStep(1))}>{slide < SLIDES.length - 1 ? "Next" : "Get started"}</button>
             </>
           )}
           {step === 1 && (
             <>
               <div style={{ flex: 1 }}>
-                <h1 style={{ marginTop: 40 }}>Tumhe kya bulayein?</h1>
-                <p className="lead">Bas pehla naam kaafi hai.</p>
-                <input className="input" style={{ marginTop: 24, fontSize: 20, minHeight: 60 }} autoFocus maxLength={30} placeholder="jaise Rakesh" value={name} onChange={(e) => setName(e.target.value)} onKeyDown={(e) => e.key === "Enter" && name.trim() && setStep(2)} />
+                <h1 style={{ marginTop: 40 }}>What should we call you?</h1>
+                <p className="lead">Your first name is enough.</p>
+                <input className="input" style={{ marginTop: 24, fontSize: 20, minHeight: 60 }} autoFocus maxLength={30} placeholder="e.g. Rakesh" aria-label="Your name" value={name} onChange={(e) => setName(e.target.value)} onKeyDown={(e) => e.key === "Enter" && name.trim() && setStep(2)} />
               </div>
-              <button className="btn block" disabled={!name.trim()} onClick={() => setStep(2)}>Aage</button>
+              <button className="btn block" disabled={!name.trim()} onClick={() => setStep(2)}>Next</button>
             </>
           )}
           {step === 2 && (
             <>
               <div style={{ flex: 1 }}>
                 <span className="ic" style={{ width: 56, height: 56, borderRadius: 18, background: "var(--mint-soft)", color: "var(--mint)", marginTop: 24 }}><ShieldCheck size={28} /></span>
-                <h1 style={{ marginTop: 16 }}>Tumhara data, tumhara phone</h1>
+                <h1 style={{ marginTop: 16 }}>Your data stays on your phone</h1>
                 <div className="stack" style={{ marginTop: 18 }}>
                   {[
-                    "Sirf bank ka naam, card ka naam, last 4 digits, dates, kharche aur rates save hote hain.",
-                    "Full card number, CVV, PIN ya OTP kabhi nahi maangte.",
-                    "Sab kuch sirf is phone me rehta hai. Kisi server pe nahi jaata.",
-                    "Kabhi bhi Profile se backup lo ya sab delete karo.",
+                    "We only save the bank name, card name, last 4 digits, dates, spends and reward rates.",
+                    "We never ask for your full card number, CVV, PIN or OTP.",
+                    "Everything stays on this phone. Nothing is sent to a server.",
+                    "You can back up or delete everything from Profile at any time.",
                   ].map((t) => (
                     <div key={t} className="row" style={{ alignItems: "flex-start" }}>
                       <Check size={20} color="var(--mint)" style={{ flex: "none", marginTop: 2 }} />
@@ -144,33 +144,33 @@ export default function Onboarding() {
                 </div>
                 <label className="check" style={{ marginTop: 22 }}>
                   <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} />
-                  <span>Main samajh gaya. Mere data ko is tarah save karna theek hai.</span>
+                  <span>I understand and agree to my data being stored this way.</span>
                 </label>
               </div>
-              <button className="btn block" disabled={!agree} onClick={() => setStep(3)}>Aage</button>
+              <button className="btn block" disabled={!agree} onClick={() => setStep(3)}>Next</button>
             </>
           )}
           {step === 3 && (
             <>
               <div style={{ flex: 1, display: "grid", alignContent: "start" }}>
-                <h1 style={{ marginTop: 24 }}>App lock lagayein?</h1>
-                <p className="lead">{first ? "Wahi PIN dobara daalo" : "4-digit PIN, sirf is phone ke liye"}</p>
+                <h1 style={{ marginTop: 24 }}>Set an app lock?</h1>
+                <p className="lead">{first ? "Enter the same PIN again" : "A 4-digit PIN, just for this phone"}</p>
                 <div className={"pin-dots" + (bad ? " shake" : "")} style={{ margin: "26px 0" }}>
                   {[0, 1, 2, 3].map((i) => <i key={i} className={pin.length > i ? "on" : ""} />)}
                 </div>
                 <PinPad value={pin} onChange={onPin} />
               </div>
-              <button className="btn block ghost" style={{ marginTop: 16 }} onClick={() => setStep(4)}>Baad me</button>
+              <button className="btn block ghost" style={{ marginTop: 16 }} onClick={() => setStep(4)}>Later</button>
             </>
           )}
           {step === 4 && (
             <>
               <div className="ob-art"><ArtCards /></div>
-              <h1>Sab set hai{name.trim() ? `, ${name.trim().split(" ")[0]}` : ""}!</h1>
-              <p className="lead">Apna pehla card jodo, ya sample data se app ghoom ke dekho.</p>
+              <h1>You're all set{name.trim() ? `, ${name.trim().split(" ")[0]}` : ""}!</h1>
+              <p className="lead">Add your first card, or explore the app with sample data.</p>
               <div className="stack" style={{ marginTop: 24 }}>
-                <button className="btn block" onClick={() => finish(false)}>Pehla card jodo</button>
-                <button className="btn block ghost" onClick={() => finish(true)}>Sample data se dekho</button>
+                <button className="btn block" onClick={() => finish(false)}>Add my first card</button>
+                <button className="btn block ghost" onClick={() => finish(true)}>Explore with sample data</button>
               </div>
             </>
           )}

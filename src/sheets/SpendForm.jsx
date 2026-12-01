@@ -23,10 +23,10 @@ export default function SpendForm({ spend, cardId }) {
   if (!cards.length) {
     return (
       <>
-        <SheetHead title="Kharcha jodo" />
+        <SheetHead title="Add a spend" />
         <div className="sheet-body">
-          <p className="muted">Kharcha kis card pe hua, ye jodne ke liye pehle ek card jodo.</p>
-          <button className="btn block" onClick={() => open("card")}>+ Card jodo</button>
+          <p className="muted">To log a spend, first add the card you paid with.</p>
+          <button className="btn block" onClick={() => open("card")}>+ Add card</button>
         </div>
       </>
     );
@@ -39,13 +39,13 @@ export default function SpendForm({ spend, cardId }) {
   const better = best && c && best.c.id !== c.id && best.val > (rate ?? 0) * a / 100 + 0.5 ? best : null;
 
   function save() {
-    if (!a) return setErr("Amount daalo.");
-    if (!c) return setErr("Card chuno.");
-    if (!isKey(date) || date > key(today())) return setErr("Date sahi chuno (aaj ya pehle ki).");
+    if (!a) return setErr("Enter an amount.");
+    if (!c) return setErr("Choose a card.");
+    if (!isKey(date) || date > key(today())) return setErr("Choose a valid date (today or earlier).");
     saveSpend({ id: spend?.id ?? uid(), cardId: c.id, amount: +a.toFixed(2), cat, date, note: note.trim().slice(0, 60), demo: spend?.demo ?? false });
     vibrate();
     close();
-    say(spend ? "Kharcha update ho gaya" : `${rupeeFine(a)} jud gaya`);
+    say(spend ? "Spend updated" : `${rupeeFine(a)} added`);
   }
 
   function remove() {
@@ -53,16 +53,16 @@ export default function SpendForm({ spend, cardId }) {
     const snap = spend;
     deleteSpend(spend.id);
     close();
-    say("Kharcha hata diya", { label: "Undo", run: () => useStore.getState().saveSpend(snap) });
+    say("Spend deleted", { label: "Undo", run: () => useStore.getState().saveSpend(snap) });
   }
 
   return (
     <>
-      <SheetHead title={spend ? "Kharcha edit karo" : "Kharcha jodo"} />
+      <SheetHead title={spend ? "Edit spend" : "Add a spend"} />
       <div className="sheet-body">
-        <Money id="s-amt" value={amt} onChange={setAmt} autoFocus={!spend} label="Kharche ka amount" />
+        <Money id="s-amt" value={amt} onChange={setAmt} autoFocus={!spend} label="Amount spent" />
         <div className="field">
-          <span>Kis cheez pe?</span>
+          <span>What was it for?</span>
           <div className="catgrid">
             {CATS.map((x) => {
               const I = CAT_ICON[x.id];
@@ -76,7 +76,7 @@ export default function SpendForm({ spend, cardId }) {
           </div>
         </div>
         <div className="field">
-          <span>Kis card se?</span>
+          <span>Which card?</span>
           <div className="chips">
             {cards.map((x) => (
               <button type="button" key={x.id} className="chip" aria-pressed={card === x.id} onClick={() => setCard(x.id)}>
@@ -89,9 +89,9 @@ export default function SpendForm({ spend, cardId }) {
           <div className={"alert " + (rate == null ? "" : "info")} style={{ margin: 0 }}>
             <span>
               {rate == null
-                ? "Is card ko UPI pe use nahi kar sakte. RuPay card chuno."
-                : `Is card pe lagbhag ${rupeeFine((a * rate) / 100)} reward milega (${rate}%).`}
-              {better && rate != null && ` ${better.c.name || better.c.bank} pe ${rupeeFine(better.val)} milta.`}
+                ? "This card can't be used on UPI. Choose a RuPay card."
+                : `You'll earn about ${rupeeFine((a * rate) / 100)} on this card (${rate}%).`}
+              {better && rate != null && ` ${better.c.name || better.c.bank} would give ${rupeeFine(better.val)}.`}
             </span>
           </div>
         )}
@@ -100,14 +100,14 @@ export default function SpendForm({ spend, cardId }) {
             <input className="input" type="date" id="s-date" value={date} max={key(today())} onChange={(e) => setDate(e.target.value)} />
           </Field>
           <Field label="Note (optional)">
-            <input className="input" id="s-note" maxLength={60} placeholder="jaise Swiggy" value={note} onChange={(e) => setNote(e.target.value)} />
+            <input className="input" id="s-note" maxLength={60} placeholder="e.g. Swiggy" value={note} onChange={(e) => setNote(e.target.value)} />
           </Field>
         </div>
         {err && <p className="err" role="alert">{err}</p>}
       </div>
       <div className="sheet-foot btns">
-        {spend && <button className="btn danger" onClick={remove} style={{ flex: del ? 1.4 : 0.8 }}>{del ? "Pakka hatao?" : "Hatao"}</button>}
-        <button className="btn" onClick={save}>{spend ? "Save karo" : "Jodo"}</button>
+        {spend && <button className="btn danger" onClick={remove} style={{ flex: del ? 1.4 : 0.8 }}>{del ? "Sure? Delete" : "Delete"}</button>}
+        <button className="btn" onClick={save}>{spend ? "Save" : "Add"}</button>
       </div>
     </>
   );

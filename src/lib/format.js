@@ -19,9 +19,12 @@ export const fmtMonth = (mk, long = false) => {
   const [y, m] = mk.split("-").map(Number);
   return new Date(y, m - 1, 1).toLocaleDateString("en-IN", long ? { month: "long", year: "numeric" } : { month: "short" });
 };
-export const leftText = (n) => (n <= 0 ? "Aaj due" : n === 1 ? "Kal due" : `${n} din baaki`);
+export const leftText = (n) => (n <= 0 ? "Due today" : n === 1 ? "Due tomorrow" : `${n} days left`);
+export const days = (n) => `${n} ${n === 1 ? "day" : "days"}`;
+export const plural = (n, one, many = one + "s") => `${n} ${n === 1 ? one : many}`;
 export const hello = () => {
   const h = new Date().getHours();
-  return h < 5 ? "Raat ho gayi" : h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening";
+  return h < 5 ? "Hello" : h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening";
 };
 export const initials = (name) => (String(name || "").trim().split(/\s+/).map((w) => w[0]).join("").slice(0, 2).toUpperCase() || "N");
+export { ord } from "./core.js";

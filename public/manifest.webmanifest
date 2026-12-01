@@ -2,7 +2,7 @@
   "id": "/",
   "name": "Nivo",
   "short_name": "Nivo",
-  "description": "Saare credit cards ke due dates, bills, kharcha aur rewards ek jagah.",
+  "description": "Due dates, bills, spends and rewards for all your credit cards in one place.",
   "start_url": "/?source=pwa",
   "scope": "/",
   "display": "standalone",
@@ -17,7 +17,7 @@
     { "src": "/icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ],
   "shortcuts": [
-    { "name": "Kharcha jodo", "short_name": "Kharcha", "url": "/?action=spend", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] },
-    { "name": "Kaunsa card use karu?", "short_name": "Best card", "url": "/?action=best", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] }
+    { "name": "Add a spend", "short_name": "Add spend", "url": "/?action=spend", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Which card should I use?", "short_name": "Best card", "url": "/?action=best", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] }
   ]
 }

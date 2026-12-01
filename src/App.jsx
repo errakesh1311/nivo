@@ -26,7 +26,7 @@ const TABS = [
   { id: "home", label: "Home", Icon: House, C: Home },
   { id: "cards", label: "Cards", Icon: CreditCard, C: Cards },
   { id: "add" },
-  { id: "spends", label: "Kharcha", Icon: Wallet, C: Spends },
+  { id: "spends", label: "Spends", Icon: Wallet, C: Spends },
   { id: "insights", label: "Insights", Icon: ChartPie, C: Insights },
 ];
 
@@ -108,7 +108,7 @@ export default function App() {
         <nav className="tabbar" aria-label="Main">
           {TABS.map(({ id, label, Icon }) =>
             id === "add" ? (
-              <button key="add" className="fab" aria-label="Naya jodo: kharcha, card ya payment" onClick={() => { vibrate(8); open("add"); }}>
+              <button key="add" className="fab" aria-label="Add: spend, card or payment" onClick={() => { vibrate(8); open("add"); }}>
                 <Plus size={28} strokeWidth={2.6} />
               </button>
             ) : (

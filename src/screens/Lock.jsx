@@ -33,7 +33,7 @@ export default function Lock({ onOpen }) {
       <div style={{ textAlign: "center" }}>
         <span className="ic" style={{ width: 64, height: 64, borderRadius: 22, margin: "0 auto", background: "var(--brand-soft)", color: "var(--brand)" }}><LockKeyhole size={30} /></span>
         <h1 style={{ fontSize: 24, fontWeight: 800, marginTop: 16 }}>{name ? `Welcome back, ${name.split(" ")[0]}` : APP.name}</h1>
-        <p className="muted" style={{ marginTop: 6 }}>PIN daalo</p>
+        <p className="muted" style={{ marginTop: 6 }}>Enter your PIN</p>
         <div className={"pin-dots" + (bad ? " shake" : "")}>
           {[0, 1, 2, 3].map((i) => <i key={i} className={pin.length > i ? "on" : ""} />)}
         </div>
@@ -41,12 +41,12 @@ export default function Lock({ onOpen }) {
       <div>
         <PinPad value={pin} onChange={onChange} />
         <div style={{ textAlign: "center", marginTop: 14 }}>
-          {forgot === 0 && <button className="link" onClick={() => setForgot(1)}>PIN bhool gaye?</button>}
+          {forgot === 0 && <button className="link" onClick={() => setForgot(1)}>Forgot PIN?</button>}
           {forgot > 0 && (
             <div className="stack">
-              <p className="small muted">PIN sirf is phone me tha, wapas nahi mil sakta. Reset karne pe app ka saara data delete ho jayega.</p>
+              <p className="small muted">Your PIN was saved only on this phone, so it can't be recovered. Resetting will delete all app data.</p>
               <button className="btn block danger" onClick={async () => { if (forgot === 1) return setForgot(2); wipe(); await clearNotifData(); onOpen(); }}>
-                {forgot === 1 ? "Data reset karo" : "Pakka? Sab delete karo"}
+                {forgot === 1 ? "Reset app data" : "Sure? Delete everything"}
               </button>
             </div>
           )}

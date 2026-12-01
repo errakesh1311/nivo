@@ -37,26 +37,26 @@ const scrollPushed = async (y) => page.evaluate((y) => { const p = [...document.
 
 try {
   await page.goto(URL0, { waitUntil: "networkidle0" });
-  await expect("Saare credit cards, ek jagah", "onboarding slide 1");
+  await expect("All your credit cards, in one place", "onboarding slide 1");
   await shot("01-onboarding");
-  await click("button::-p-text(Aage)");
-  await click("button::-p-text(Aage)");
-  await click("button::-p-text(Shuru karein)");
+  await click("button::-p-text(Next)");
+  await click("button::-p-text(Next)");
+  await click("button::-p-text(Get started)");
   await typeIn("input.input", "Rakesh Kumar");
-  await click("button::-p-text(Aage)");
-  await expect("Tumhara data, tumhara phone", "privacy step");
+  await click("button::-p-text(Next)");
+  await expect("Your data stays on your phone", "privacy step");
   const disabled = await page.$eval("button.btn.block", (b) => b.disabled);
   disabled ? ok("continue disabled until consent") : fail("consent not enforced");
   await click(".check input");
   await shot("02-privacy");
-  await click("button::-p-text(Aage)");
-  await expect("App lock lagayein?", "lock step");
-  await click("button::-p-text(Baad me)");
-  await expect("Sab set hai, Rakesh!", "done step uses first name");
-  await click("button::-p-text(Sample data se dekho)");
+  await click("button::-p-text(Next)");
+  await expect("Set an app lock?", "lock step");
+  await click("button::-p-text(Later)");
+  await expect("You're all set, Rakesh!", "done step uses first name");
+  await click("button::-p-text(Explore with sample data)");
   await sleep(600);
   await expect("Rakesh Kumar", "home greets by name");
-  await expect("Agla bill", "hero shows next bill");
+  await expect("Next bill", "hero shows next bill");
   await shot("03-home");
   await scrollTab(700);
   await shot("04-home-scrolled");
@@ -65,18 +65,18 @@ try {
   await scrollTab(0);
 
   // pay the next bill from the hero -> coins burst
-  await click(".hero button::-p-text(Bhar diya)");
-  await expect("Bill bhar diya?", "pay sheet opens");
+  await click(".hero button::-p-text(Mark paid)");
+  await expect("Mark bill as paid", "pay sheet opens");
   await shot("06-pay-sheet");
-  await click("button::-p-text(Haan, bhar diya)");
+  await click("button::-p-text(Yes, I paid it)");
   await sleep(300);
-  (await has("Nivo Coins mile")) ? ok("coins burst after on-time payment") : fail("no coins burst");
+  (await has("Nivo Coins earned")) ? ok("coins burst after on-time payment") : fail("no coins burst");
   await shot("07-coins");
   await sleep(2200);
 
   // cards tab + detail
   await click('nav button::-p-text(Cards)');
-  await expect("Mere cards", "cards tab");
+  await expect("My cards", "cards tab");
   await shot("08-cards");
   await click(".tab.on .ccard");
   await sleep(500);
@@ -91,30 +91,30 @@ try {
 
   // add a spend via FAB
   await click(".fab");
-  await expect("Kya karna hai?", "add menu");
+  await expect("What would you like to do?", "add menu");
   await shot("11-add-menu");
-  await click(".sheet button::-p-text(Kharcha jodo)");
+  await click(".sheet button::-p-text(Add a spend)");
   await page.waitForSelector("#s-amt");
   await page.type("#s-amt", "1200");
-  await click(".cat::-p-text(Khana)");
+  await click(".cat::-p-text(Dining)");
   await shot("12-spend-form");
-  await click(".sheet-foot button::-p-text(Jodo)");
+  await click(".sheet-foot button::-p-text(Add)");
   await sleep(500);
-  await expect("₹1,200 jud gaya", "spend saved toast");
-  await click('nav button::-p-text(Kharcha)');
-  await expect("Kharcha", "spends tab");
+  await expect("₹1,200 added", "spend saved toast");
+  await click('nav button::-p-text(Spends)');
+  await expect("Every spend, every card, in one place", "spends tab");
   await shot("13-spends");
   await click('nav button::-p-text(Insights)');
   await sleep(500);
-  await expect("Salah", "insights tab");
+  await expect("Tips for you", "insights tab");
   await shot("14-insights");
   await scrollTab(900);
   await shot("15-insights-2");
 
   // best card
   await click('nav button::-p-text(Home)');
-  await click("button.qa::-p-text(Kaunsa card?)");
-  await expect("Ye use karo", "best card picks a winner");
+  await click("button.qa::-p-text(Best card)");
+  await expect("Use this one", "best card picks a winner");
   await shot("16-best-card");
   await click(".cat::-p-text(UPI)");
   (await has("Daily RuPay")) ? ok("UPI shows only RuPay card") : fail("UPI ranking wrong");
@@ -129,19 +129,20 @@ try {
   await typeIn("#c-name", "Millennia");
   await page.focus("#c-l4"); await page.keyboard.sendCharacter("4111111111111111");
   await sleep(200);
-  (await has("Poora card number kabhi mat daalo")) ? ok("full card number rejected") : fail("full card number not rejected");
+  const l4After = await page.$eval("#c-l4", (e) => e.value);
+  (await has("Only the last 4 digits.")) && l4After === "" ? ok("full card number rejected and cleared") : fail("full card number not rejected");
   await typeIn("#c-l4", "4321");
   await select("#c-due", "5");
   await select("#c-stmt", "20");
   await typeIn("#c-limit", "200000");
   await typeIn("#c-r-online", "5");
   await shot("17-card-form");
-  await click(".sheet-foot button::-p-text(Card jodo)");
+  await click(".sheet-foot button::-p-text(Add card)");
   await sleep(400);
   const formErr = await page.$eval(".sheet .err", (e) => e.textContent).catch(() => null);
   if (formErr) console.log("form error shown:", formErr);
-  await expect("Sample data hata du?", "offer to clear samples");
-  await click(".toast button::-p-text(Hatao)");
+  await expect("Remove the sample data?", "offer to clear samples");
+  await click(".toast button::-p-text(Remove)");
   await sleep(500);
   const cards = await page.$$eval(".tab.on .ccard", (els) => els.length);
   cards === 1 ? ok("only the real card remains") : fail(`expected 1 card, got ${cards}`);
@@ -151,7 +152,7 @@ try {
   // profile: theme + PIN
   await click('nav button::-p-text(Home)');
   await click(".avatar");
-  await expect("Tumhara data", "profile opens");
+  await expect("Your data", "profile opens");
   await shot("19-profile");
   await click("button::-p-text(Dark)");
   await sleep(300);
@@ -160,7 +161,7 @@ try {
   await click("button.li::-p-text(App lock)");
   for (const d of "12341234") await click(`.pad button::-p-text(${d})`);
   await sleep(400);
-  await expect("App lock on ho gaya", "PIN set");
+  await expect("App lock is on", "PIN set");
   await page.goBack();
   await sleep(400);
   await shot("20-home-dark");
@@ -168,14 +169,14 @@ try {
   // reload -> lock screen -> wrong then right PIN
   await page.reload({ waitUntil: "networkidle0" });
   await sleep(500);
-  await expect("PIN daalo", "lock screen after reload");
+  await expect("Enter your PIN", "lock screen after reload");
   await shot("21-lock");
   for (const d of "9999") await click(`.pad button::-p-text(${d})`);
   await sleep(600);
-  (await has("PIN daalo")) ? ok("wrong PIN stays locked") : fail("wrong PIN unlocked");
+  (await has("Enter your PIN")) ? ok("wrong PIN stays locked") : fail("wrong PIN unlocked");
   for (const d of "1234") await click(`.pad button::-p-text(${d})`);
   await sleep(600);
-  (await has("PIN daalo")) ? fail("right PIN did not unlock") : ok("right PIN unlocks");
+  (await has("Enter your PIN")) ? fail("right PIN did not unlock") : ok("right PIN unlocks");
 
   // data persisted, no full card number anywhere in storage
   const stored = await page.evaluate(() => localStorage.getItem("nivo:v1"));
@@ -188,7 +189,7 @@ try {
   await page.setOfflineMode(true);
   await page.reload({ waitUntil: "domcontentloaded" });
   await sleep(1200);
-  (await has("PIN daalo")) ? ok("app opens offline") : fail("app did not open offline");
+  (await has("Enter your PIN")) ? ok("app opens offline") : fail("app did not open offline");
   await page.setOfflineMode(false);
 
   // manifest

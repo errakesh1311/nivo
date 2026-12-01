@@ -63,7 +63,7 @@ export async function notifyDue(items, todayKey) {
 
 export async function testNotif(name) {
   const reg = await ready();
-  await reg.showNotification(`${name} reminder`, { body: "Bill due hone se pehle aise yaad dilayenge.", icon: "/icons/icon-192.png", badge: "/icons/badge-96.png", tag: "nivo-test" });
+  await reg.showNotification(`${name} reminder`, { body: "This is how we'll remind you before a bill is due.", icon: "/icons/icon-192.png", badge: "/icons/badge-96.png", tag: "nivo-test" });
 }
 
 export async function clearNotifData() {

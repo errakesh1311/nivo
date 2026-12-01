@@ -16,7 +16,7 @@ if ("serviceWorker" in navigator && import.meta.env.PROD) {
   window.addEventListener("load", async () => {
     try {
       const reg = await navigator.serviceWorker.register("/sw.js");
-      const offer = (w) => useNav.getState().say("Naya version aa gaya", { label: "Update", run: () => w.postMessage("skipWaiting") });
+      const offer = (w) => useNav.getState().say("A new version is available", { label: "Update", run: () => w.postMessage("skipWaiting") });
       if (reg.waiting && navigator.serviceWorker.controller) offer(reg.waiting);
       reg.addEventListener("updatefound", () => {
         const w = reg.installing;

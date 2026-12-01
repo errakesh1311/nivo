@@ -64,7 +64,7 @@ async function checkDues() {
     if (it.kind === "due") {
       const left = daysBetween(tk, it.due);
       if (left < 0) continue;
-      title = left === 0 ? "Aaj bill due hai" : left === 1 ? "Kal bill due hai" : `${left} din me bill due`;
+      title = left === 0 ? "Bill due today" : left === 1 ? "Bill due tomorrow" : `Bill due in ${left} days`;
     }
     await self.registration.showNotification(title, { body: it.body, tag: it.id, icon: "/icons/icon-192.png", badge: "/icons/badge-96.png", data: { url: "/" } });
     shown[it.id] = tk;

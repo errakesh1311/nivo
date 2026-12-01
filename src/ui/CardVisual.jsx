@@ -8,7 +8,7 @@ export default function CardVisual({ card, small, onClick, children }) {
       className={"ccard" + (small ? " sm" : "")}
       style={{ "--cc1": a, "--cc2": b, "--cc-ink": ink, border: 0, textAlign: "left", width: "100%", font: "inherit" }}
       onClick={onClick}
-      aria-label={onClick ? `${card.bank} ${card.name} kholo, last 4 digits ${card.l4}` : undefined}
+      aria-label={onClick ? `Open ${card.bank}${card.name ? " " + card.name : ""} card ending ${card.l4}` : undefined}
     >
       <div className="cc-top">
         <div>

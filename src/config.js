@@ -1,7 +1,7 @@
 // App identity: change the name here and in index.html / public/manifest.webmanifest.
 export const APP = {
   name: "Nivo",
-  tagline: "Har card ka hisaab, ek jagah.",
+  tagline: "All your credit cards in one place.",
   coins: "Nivo Coins",
   version: "1.0.0",
   board: "https://claude.ai/artifact/MtErWx9fMX9oHz385ANCHg",

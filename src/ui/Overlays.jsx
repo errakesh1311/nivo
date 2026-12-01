@@ -73,7 +73,7 @@ export function Burst() {
           <motion.div className="burst-card" initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: "spring", damping: 14, stiffness: 260 }}>
             <Coins size={30} color="var(--sun)" />
             <b>+{burst.pts}</b>
-            <span className="small muted">{APP.coins} mile, time pe bharne ke liye</span>
+            <span className="small muted">{APP.coins} earned for paying on time</span>
           </motion.div>
         </motion.div>
       )}

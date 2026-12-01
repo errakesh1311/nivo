@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { ChevronLeft, ChevronRight, Plus } from "lucide-react";
 import { CAT_COLORS } from "../config.js";
 import { CATS, byCat, monthKey, monthSpends, on, parseKey, rewardOf, sum } from "../lib/core.js";
-import { compact, fmtD, fmtMonth, rupee } from "../lib/format.js";
+import { compact, fmtD, fmtMonth, plural, rupee } from "../lib/format.js";
 import { useData } from "../hooks.js";
 import { useNav } from "../nav.js";
 import { Donut } from "../ui/charts.jsx";
@@ -38,22 +38,22 @@ export default function Spends() {
     <>
       <div className="top">
         <div>
-          <h1>Kharcha</h1>
-          <p className="sub">Har kharcha, har card, ek jagah</p>
+          <h1>Spends</h1>
+          <p className="sub">Every spend, every card, in one place</p>
         </div>
-        <button className="icon-btn" onClick={() => open("spend")} aria-label="Kharcha jodo"><Plus size={22} /></button>
+        <button className="icon-btn" onClick={() => open("spend")} aria-label="Add a spend"><Plus size={22} /></button>
       </div>
 
       <div className="panel">
         <div className="month">
-          <button className="icon-btn" onClick={() => setMk(shiftMonth(mk, -1))} aria-label="Pichhla mahina"><ChevronLeft size={20} /></button>
+          <button className="icon-btn" onClick={() => setMk(shiftMonth(mk, -1))} aria-label="Previous month"><ChevronLeft size={20} /></button>
           <b>{fmtMonth(mk, true)}</b>
-          <button className="icon-btn" onClick={() => setMk(shiftMonth(mk, 1))} disabled={mk >= cur} style={{ opacity: mk >= cur ? 0.35 : 1 }} aria-label="Agla mahina"><ChevronRight size={20} /></button>
+          <button className="icon-btn" onClick={() => setMk(shiftMonth(mk, 1))} disabled={mk >= cur} style={{ opacity: mk >= cur ? 0.35 : 1 }} aria-label="Next month"><ChevronRight size={20} /></button>
         </div>
         <div className="donut-wrap" style={{ marginTop: 16 }}>
           <Donut data={cats.map((c) => ({ id: c.id, value: c.total, color: CAT_COLORS[c.id] }))}>
             <b className="num" style={{ fontSize: 18, display: "block" }}>{compact(total)}</b>
-            <span className="tiny">{list.length} {list.length === 1 ? "kharcha" : "kharche"}</span>
+            <span className="tiny">{plural(list.length, "spend")}</span>
           </Donut>
           <div className="legend">
             {cats.slice(0, 5).map((c) => (
@@ -63,25 +63,25 @@ export default function Spends() {
                 <b className="num">{Math.round((c.total / total) * 100)}%</b>
               </div>
             ))}
-            {!cats.length && <span className="small muted">Is mahine koi kharcha nahi</span>}
+            {!cats.length && <span className="small muted">No spends this month</span>}
           </div>
         </div>
         <div className="divider" />
         <div className="row between small">
-          <span className="muted">Pichhle mahine se</span>
+          <span className="muted">vs last month</span>
           <b className="num" style={{ color: change == null ? "inherit" : change > 0 ? "var(--coral)" : "var(--mint)" }}>
             {change == null ? "—" : `${change > 0 ? "+" : ""}${Math.round(change * 100)}%`}
           </b>
         </div>
         <div className="row between small" style={{ marginTop: 8 }}>
-          <span className="muted">Rewards (andaza)</span>
+          <span className="muted">Rewards (est.)</span>
           <b className="num" style={{ color: "var(--mint)" }}>+{rupee(reward)}</b>
         </div>
       </div>
 
       {d.cards.length > 1 && (
         <div className="chips" style={{ marginTop: 16, flexWrap: "nowrap", overflowX: "auto", paddingBottom: 4 }}>
-          <button className="chip" style={{ flex: "none" }} aria-pressed={cardF === "all"} onClick={() => setCardF("all")}>Sab cards</button>
+          <button className="chip" style={{ flex: "none" }} aria-pressed={cardF === "all"} onClick={() => setCardF("all")}>All cards</button>
           {d.cards.map((c) => (
             <button key={c.id} className="chip" style={{ flex: "none" }} aria-pressed={cardF === c.id} onClick={() => setCardF(c.id)}>{c.name || c.bank} ••{c.l4}</button>
           ))}
@@ -90,8 +90,8 @@ export default function Spends() {
 
       {!list.length ? (
         <div className="panel" style={{ marginTop: 16 }}>
-          <Empty title="Koi kharcha nahi" text={d.cards.length ? "Har kharcha jodo, rewards ka hisaab aur best card ki salah milegi." : "Pehle ek card jodo."}>
-            <button className="btn" onClick={() => open(d.cards.length ? "spend" : "card")}><Plus size={18} /> {d.cards.length ? "Kharcha jodo" : "Card jodo"}</button>
+          <Empty title="No spends" text={d.cards.length ? "Log every spend to track your rewards and get best-card tips." : "Add a card first."}>
+            <button className="btn" onClick={() => open(d.cards.length ? "spend" : "card")}><Plus size={18} /> {d.cards.length ? "Add spend" : "Add card"}</button>
           </Empty>
         </div>
       ) : (
