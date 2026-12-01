@@ -1,0 +1,23 @@
+{
+  "id": "/",
+  "name": "Nivo",
+  "short_name": "Nivo",
+  "description": "Saare credit cards ke due dates, bills, kharcha aur rewards ek jagah.",
+  "start_url": "/?source=pwa",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f4f3fa",
+  "theme_color": "#f4f3fa",
+  "lang": "en-IN",
+  "categories": ["finance", "productivity"],
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Kharcha jodo", "short_name": "Kharcha", "url": "/?action=spend", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Kaunsa card use karu?", "short_name": "Best card", "url": "/?action=best", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] }
+  ]
+}
