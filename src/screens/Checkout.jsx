@@ -21,7 +21,7 @@ function Opt({ on, set, t, s, v, icon: I, disabled }) {
   return (
     <button type="button" className="opt" role="radio" aria-checked={!!on} disabled={disabled} onClick={set}>
       <i />
-      {I && <I size={20} style={{ color: "var(--ink-2)", flex: "none" }} />}
+      {I && <I size={20} style={{ color: "var(--on-surface-variant)", flex: "none" }} />}
       <div className="grow">
         <div className="t">{t}</div>
         {s && <div className="s">{s}</div>}
@@ -135,7 +135,7 @@ export default function Checkout({ cardId, due }) {
         <div className="row" style={{ margin: "14px 0 20px", gap: 14 }}>
           <Skin card={c} w={58} h={37} />
           <div className="grow">
-            <div style={{ fontWeight: 700 }}>{label(c)}</div>
+            <div style={{ fontWeight: 500 }}>{label(c)}</div>
             <div className="tiny">{onTime ? "Due" : "Was due"} {fmtD(parseKey(due))}</div>
           </div>
         </div>

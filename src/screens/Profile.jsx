@@ -1,5 +1,5 @@
-import { useRef, useState } from "react";
-import { BellRing, ChevronRight, Download, FlaskConical, Info, LockKeyhole, Smartphone, Trash2, Upload, Users } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { BellRing, ChevronRight, Download, FlaskConical, Info, LockKeyhole, MessageSquareText, Palette, Smartphone, Trash2, Upload, Users } from "lucide-react";
 import { isAndroidWeb, isNative } from "../lib/native.js";
 import { APP } from "../config.js";
 import { key, today } from "../lib/core.js";
@@ -10,14 +10,14 @@ import { useData } from "../hooks.js";
 import { exportData, useStore } from "../store.js";
 import { useNav } from "../nav.js";
 import { download } from "../sheets/MoreSheets.jsx";
-import { Back } from "../ui/kit.jsx";
+import { Seg } from "../ui/kit.jsx";
 
 function Row({ icon: I, t, s, onClick, danger }) {
   return (
     <button className="li" onClick={onClick}>
-      <span className="ic" style={danger ? { color: "var(--red)" } : undefined}><I size={19} /></span>
+      <span className="ic" style={danger ? { color: "var(--error)" } : undefined}><I size={19} /></span>
       <div className="grow">
-        <div className="t" style={danger ? { color: "var(--red)" } : undefined}>{t}</div>
+        <div className="t" style={danger ? { color: "var(--error)" } : undefined}>{t}</div>
         <div className="s">{s}</div>
       </div>
       <ChevronRight className="chev" size={18} />
@@ -33,6 +33,8 @@ export default function Profile() {
   const inst = useInstall();
   const file = useRef(null);
   const [name, setName] = useState(profile.name);
+  // Profile is a tab that stays mounted, so pick up a name set elsewhere (onboarding, restore).
+  useEffect(() => setName(profile.name), [profile.name]);
   const hasDemo = d.cards.some((c) => c.demo);
   const since = profile.since ? new Date(profile.since) : null;
 
@@ -59,8 +61,10 @@ export default function Profile() {
 
   return (
     <>
-      <Back />
-      <div className="row" style={{ margin: "6px 0 22px", gap: 16 }}>
+      <div className="bar" style={{ margin: "0 0 8px" }}>
+        <h1 className="hello" style={{ fontSize: 24, lineHeight: "32px", fontWeight: 400 }}>Profile</h1>
+      </div>
+      <div className="row" style={{ margin: "0 0 20px", gap: 16 }}>
         <span className="avatar" style={{ width: 64, height: 64, fontSize: 20 }}>{initials(name)}</span>
         <div className="grow field">
           <label className="lbl" htmlFor="p-name">Your name</label>
@@ -93,6 +97,16 @@ export default function Profile() {
         <div className="list">
           <Row icon={LockKeyhole} t="App lock" s={profile.lock ? "On · 4-digit PIN" : "Off · set a PIN"} onClick={() => open("pin")} />
           <Row icon={BellRing} t="Reminders and notifications" s={profile.notif ? "Notifications on" : "Calendar, WhatsApp, notifications"} onClick={() => open("remind")} />
+          {isNative() && <Row icon={MessageSquareText} t="Bills from SMS" s={profile.sms ? "On · bills fill in from your bank's SMS" : "Off · fill bills from your bank's SMS"} onClick={() => open("sms")} />}
+          <div className="li" style={{ cursor: "default" }}>
+            <span className="ic"><Palette size={19} /></span>
+            <div className="grow">
+              <div className="t">Theme</div>
+              <div style={{ marginTop: 8 }}>
+                <Seg label="Theme" value={profile.theme} onChange={(theme) => setProfile({ theme })} options={[["system", "System"], ["light", "Light"], ["dark", "Dark"]]} />
+              </div>
+            </div>
+          </div>
           {isAndroidWeb() && (
             <a className="li" href={APP.apk} style={{ textDecoration: "none" }}>
               <span className="ic"><Smartphone size={19} /></span>
@@ -137,7 +151,7 @@ export default function Profile() {
         <div className="panel row" style={{ alignItems: "flex-start" }}>
           <span className="ic"><Info size={19} /></span>
           <div className="small muted">
-            <b style={{ color: "var(--ink)" }}>{APP.name} {APP.version}</b> · MVP. {APP.name} never asks for your full card number, CVV or OTP.
+            <b style={{ color: "var(--on-surface)" }}>{APP.name} {APP.version}</b> · MVP. {APP.name} never asks for your full card number, CVV or OTP.
             <div><a className="link" href={APP.board} target="_blank" rel="noopener noreferrer">See the product roadmap</a></div>
           </div>
         </div>

@@ -3,10 +3,10 @@ import { JACKPOT } from "../lib/core.js";
 import { useMounted } from "../hooks.js";
 
 export const BANDS = [
-  { lo: 300, hi: 549, color: "#ff5c50", label: "Poor" },
-  { lo: 550, hi: 649, color: "#ffb648", label: "Fair" },
-  { lo: 650, hi: 749, color: "#c9dc4f", label: "Good" },
-  { lo: 750, hi: 900, color: "#3ddc84", label: "Excellent" },
+  { lo: 300, hi: 549, color: "#e5484d", label: "Poor" },
+  { lo: 550, hi: 649, color: "#f59f00", label: "Fair" },
+  { lo: 650, hi: 749, color: "#74b816", label: "Good" },
+  { lo: 750, hi: 900, color: "#2f9e44", label: "Excellent" },
 ];
 export const bandOf = (s) => BANDS.find((b) => s >= b.lo && s <= b.hi) || BANDS[0];
 
@@ -28,12 +28,12 @@ export function Gauge({ score }) {
         <>
           <path d={arc(0.0001, Math.max(0.001, fv))} fill="none" stroke={band.color} strokeWidth="14" pathLength="1" strokeDasharray="1 1" strokeDashoffset={m ? 0 : 1} style={{ transition: "stroke-dashoffset 1.1s cubic-bezier(.2,.8,.2,1)" }} />
           <g style={{ transform: `rotate(${m ? fv * 180 : 0}deg)`, transformOrigin: `${cx}px ${cy}px`, transition: "transform 1.1s cubic-bezier(.2,.8,.2,1)" }}>
-            <circle cx={cx - r} cy={cy} r="10" fill="#09090b" stroke={band.color} strokeWidth="4" />
+            <circle cx={cx - r} cy={cy} r="10" fill="var(--surface-container)" stroke={band.color} strokeWidth="4" />
           </g>
         </>
       ) : null}
-      <text x={cx - r} y={cy + 22} textAnchor="middle" fill="#74736d" fontSize="12" fontWeight="700">300</text>
-      <text x={cx + r} y={cy + 22} textAnchor="middle" fill="#74736d" fontSize="12" fontWeight="700">900</text>
+      <text x={cx - r} y={cy + 22} textAnchor="middle" fill="var(--on-surface-variant)" fontSize="12" fontWeight="500">300</text>
+      <text x={cx + r} y={cy + 22} textAnchor="middle" fill="var(--on-surface-variant)" fontSize="12" fontWeight="500">900</text>
     </svg>
   );
 }
@@ -49,19 +49,19 @@ export function Wheel() {
     <svg viewBox="0 0 300 300" aria-hidden="true">
       <defs>
         <radialGradient id={g} cx=".5" cy=".5" r=".6">
-          <stop offset="0" stopColor="#3b2f12" />
-          <stop offset="1" stopColor="#1d170a" />
+          <stop offset="0" stopColor="var(--gold-container)" />
+          <stop offset="1" stopColor="var(--gold-container)" />
         </radialGradient>
       </defs>
-      <circle cx={cx} cy={cy} r={R + 6} fill="#0b0b0d" stroke="#e9c46a" strokeWidth="3" />
+      <circle cx={cx} cy={cy} r={R + 6} fill="var(--surface-highest)" stroke="var(--gold)" strokeWidth="3" />
       {JACKPOT.slots.map((v, i) => {
         const a0 = i * seg, a1 = (i + 1) * seg, mid = a0 + seg / 2;
         const [x0, y0] = pt(a0, R), [x1, y1] = pt(a1, R), [tx, ty] = pt(mid, R * 0.64);
         const top = v === Math.max(...JACKPOT.slots);
         return (
           <g key={i}>
-            <path d={`M${cx} ${cy} L${x0.toFixed(2)} ${y0.toFixed(2)} A${R} ${R} 0 0 1 ${x1.toFixed(2)} ${y1.toFixed(2)} Z`} fill={top ? `url(#${g})` : i % 2 ? "#232329" : "#17171b"} stroke="#09090b" strokeWidth="1.5" />
-            <text x={tx} y={ty} transform={`rotate(${mid > 90 && mid < 270 ? mid + 180 : mid} ${tx} ${ty})`} textAnchor="middle" dominantBaseline="middle" fill={v ? "#e9c46a" : "#74736d"} fontSize={v ? (top ? 22 : 19) : 11} fontWeight="800" letterSpacing={v ? 0 : 1.5} fontFamily="Fraunces Variable, Georgia, serif">
+            <path d={`M${cx} ${cy} L${x0.toFixed(2)} ${y0.toFixed(2)} A${R} ${R} 0 0 1 ${x1.toFixed(2)} ${y1.toFixed(2)} Z`} fill={top ? `url(#${g})` : i % 2 ? "var(--surface-high)" : "var(--surface-container)"} stroke="var(--surface-highest)" strokeWidth="2" />
+            <text x={tx} y={ty} transform={`rotate(${mid > 90 && mid < 270 ? mid + 180 : mid} ${tx} ${ty})`} textAnchor="middle" dominantBaseline="middle" fill={v ? (top ? "var(--on-gold-container)" : "var(--primary)") : "var(--on-surface-variant)"} fontSize={v ? (top ? 22 : 19) : 11} fontWeight="500" letterSpacing={v ? 0 : 1}>
               {v ? short(v) : "NO WIN"}
             </text>
           </g>
@@ -69,10 +69,10 @@ export function Wheel() {
       })}
       {Array.from({ length: 16 }, (_, i) => {
         const [x, y] = pt(i * 22.5, R + 1);
-        return <circle key={i} cx={x} cy={y} r="2.6" fill={i % 2 ? "#f5f4ef" : "#e9c46a"} />;
+        return <circle key={i} cx={x} cy={y} r="2.6" fill={i % 2 ? "var(--primary)" : "var(--gold)"} />;
       })}
-      <circle cx={cx} cy={cy} r="32" fill="#09090b" stroke="#e9c46a" strokeWidth="3" />
-      <path d="M140.5 160V140l19 20v-20" fill="none" stroke="#e9c46a" strokeWidth="4.5" strokeLinecap="round" strokeLinejoin="round" />
+      <circle cx={cx} cy={cy} r="32" fill="var(--primary)" />
+      <path d="M140.5 160V140l19 20v-20" fill="none" stroke="var(--on-primary)" strokeWidth="4.5" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }
@@ -90,14 +90,14 @@ export function Spark({ points, height = 80 }) {
     <svg viewBox={`0 0 ${W} ${H}`} width="100%" style={{ display: "block", height: "auto", overflow: "visible" }} aria-hidden="true">
       <defs>
         <linearGradient id={g} x1="0" x2="0" y1="0" y2="1">
-          <stop offset="0" stopColor="#e9c46a" stopOpacity=".22" />
-          <stop offset="1" stopColor="#e9c46a" stopOpacity="0" />
+          <stop offset="0" stopColor="var(--primary)" stopOpacity=".22" />
+          <stop offset="1" stopColor="var(--primary)" stopOpacity="0" />
         </linearGradient>
       </defs>
       <path d={`${d} L${X(points.length - 1)},${H} L${X(0)},${H} Z`} fill={`url(#${g})`} />
-      <path d={d} fill="none" stroke="#e9c46a" strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+      <path d={d} fill="none" stroke="var(--primary)" strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
       {points.map((p, i) => (
-        <circle key={i} cx={X(i)} cy={Y(p.y)} r="4" fill="#09090b" stroke="#e9c46a" strokeWidth="2.5" vectorEffect="non-scaling-stroke" />
+        <circle key={i} cx={X(i)} cy={Y(p.y)} r="4" fill="var(--surface-container)" stroke="var(--primary)" strokeWidth="2.5" vectorEffect="non-scaling-stroke" />
       ))}
     </svg>
   );

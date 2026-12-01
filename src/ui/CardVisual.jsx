@@ -15,7 +15,7 @@ export default function CardVisual({ card, onClick, children }) {
           <div className="cc-bank">{card.bank}</div>
           <div className="cc-name">{card.name || "Credit card"}</div>
         </div>
-        {card.demo && <span className="cc-tag">SAMPLE</span>}
+        {card.demo && <span className="cc-tag">Sample</span>}
       </div>
       <div className="cc-mid">
         <div className="cc-chip" />

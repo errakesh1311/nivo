@@ -43,7 +43,7 @@ export function PickCard() {
                 <Skin card={s.c} />
                 <div className="grow">
                   <div className="t">{nick(s.c)}</div>
-                  <div className="s" style={s.overdue ? { color: "var(--red)" } : undefined}>{s.overdue ? `Overdue since ${fmtS(s.overdue.due)}` : `Due ${fmtD(s.u)} · ${leftText(s.left)}`}</div>
+                  <div className="s" style={s.overdue ? { color: "var(--error)" } : undefined}>{s.overdue ? `Overdue since ${fmtS(s.overdue.due)}` : `Due ${fmtD(s.u)} · ${leftText(s.left)}`}</div>
                 </div>
                 <div className="r amt num">{amt != null ? rupee(amt) : "Enter amount"}</div>
               </button>
@@ -139,7 +139,7 @@ export function ScratchSheet({ id }) {
     ctx.fillStyle = "#3a2a08";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.font = "800 15px 'Plus Jakarta Sans Variable', system-ui, sans-serif";
+    ctx.font = "500 15px Roboto, system-ui, sans-serif";
     if ("letterSpacing" in ctx) ctx.letterSpacing = "4px";
     ctx.fillText("SCRATCH HERE", W / 2, H / 2);
 
@@ -234,7 +234,7 @@ export function ReminderSheet({ cardId }) {
         <div className="panel row" style={{ padding: 16 }}>
           <span className="ic"><BellRing size={19} /></span>
           <div className="grow">
-            <div style={{ fontWeight: 700 }}>Phone notifications</div>
+            <div style={{ fontWeight: 500 }}>Phone notifications</div>
             <div className="tiny">{perm === "unsupported" ? "Not supported in this browser. Try installing the app." : perm === "denied" ? (native ? "Allow notifications for Nivo in your phone settings" : "Allow notifications in your browser settings") : "We'll remind you before each due date"}</div>
           </div>
           <Toggle on={notif && perm === "granted"} onChange={toggle} label="Notifications" />
@@ -247,7 +247,7 @@ export function ReminderSheet({ cardId }) {
         <p className="hint">For reminders you can count on, add them to your calendar too. They repeat every month, even when the app is closed.</p>
         {list.map((c) => (
           <div key={c.id} className="panel" style={{ padding: 16 }}>
-            <div style={{ fontWeight: 800 }}>{nick(c)}</div>
+            <div style={{ fontWeight: 500 }}>{nick(c)}</div>
             <div className="tiny">Due on the {ord(c.due)} of every month · reminder {days(c.rem)} before</div>
             <div className="btns" style={{ marginTop: 12 }}>
               <a className="btn sm" href={gcalUrl(c, t)} target="_blank" rel="noopener noreferrer"><CalendarPlus size={17} /> Calendar</a>
@@ -358,7 +358,7 @@ export function PinSheet() {
           </div>
         ) : (
           <>
-            <p style={{ textAlign: "center", fontWeight: 700 }}>{titles[step]}</p>
+            <p style={{ textAlign: "center", fontWeight: 500 }}>{titles[step]}</p>
             <div className={"pin-dots" + (bad ? " shake" : "")} style={{ marginBottom: 22 }}>
               {[0, 1, 2, 3].map((i) => <i key={i} className={pin.length > i ? "on" : ""} />)}
             </div>

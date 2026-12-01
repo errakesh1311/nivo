@@ -103,10 +103,10 @@ export default function Score() {
       <section className="sec">
         <div className="sec-h"><h2>What moves your score</h2></div>
         <div className="list">
-          <Factor icon={CalendarClock} t="Payment history" s={st.total ? `${st.onTime} of ${st.total} bills paid on time in Nivo` : "Pay every bill by its due date"} lvl="High" color="var(--red)" />
-          <Factor icon={CreditCard} t="Credit utilisation" s="Use less than 30% of your total limit" lvl="High" color="var(--red)" />
-          <Factor icon={GaugeIcon} t="Credit age" s="Keep your oldest cards open" lvl="Medium" color="var(--amber)" />
-          <Factor icon={Search} t="Hard enquiries" s="Apply for new credit only when you need it" lvl="Low" color="var(--green)" />
+          <Factor icon={CalendarClock} t="Payment history" s={st.total ? `${st.onTime} of ${st.total} bills paid on time in Nivo` : "Pay every bill by its due date"} lvl="High" color="var(--error)" />
+          <Factor icon={CreditCard} t="Credit utilisation" s="Use less than 30% of your total limit" lvl="High" color="var(--error)" />
+          <Factor icon={GaugeIcon} t="Credit age" s="Keep your oldest cards open" lvl="Medium" color="var(--gold)" />
+          <Factor icon={Search} t="Hard enquiries" s="Apply for new credit only when you need it" lvl="Low" color="var(--success)" />
         </div>
       </section>
       <p className="tiny foot">Nivo doesn't fetch your score. Check it free in your bank app or on a bureau's website, then log it here.</p>

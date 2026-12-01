@@ -1,5 +1,5 @@
 import { useId } from "react";
-import { ChevronLeft, X } from "lucide-react";
+import { ArrowLeft, X } from "lucide-react";
 import { useNav } from "../nav.js";
 import { useSheet } from "./Sheet.jsx";
 
@@ -23,23 +23,22 @@ export function CoinIcon({ size = 20 }) {
   );
 }
 
-export function Back({ title, sub, eyebrow, right }) {
+export function Back({ title, sub, eyebrow, right, small }) {
   const pop = useNav((s) => s.pop);
   return (
     <>
       <div className="bar">
         <button className="back" onClick={pop} aria-label="Back">
-          <ChevronLeft size={20} /> Back
+          <ArrowLeft size={24} />
         </button>
+        <div className="bar-title">{small || ""}</div>
         {right}
       </div>
       {title && (
         <div className="top">
-          <div>
-            {eyebrow && <div className="eyebrow" style={{ marginBottom: 8 }}>{eyebrow}</div>}
-            <h1>{title}</h1>
-            {sub && <p className="sub">{sub}</p>}
-          </div>
+          {eyebrow && <div className="eyebrow" style={{ marginBottom: 4 }}>{eyebrow}</div>}
+          <h1>{title}</h1>
+          {sub && <p className="sub">{sub}</p>}
         </div>
       )}
     </>
@@ -111,7 +110,7 @@ export function Empty({ title, text, children }) {
       <svg className="art" viewBox="0 0 150 110" aria-hidden="true">
         <rect x="22" y="30" width="96" height="60" rx="9" fill="#1f8465" transform="rotate(-8 70 60)" />
         <rect x="30" y="24" width="96" height="60" rx="9" fill="#34343d" transform="rotate(-2 78 54)" />
-        <rect x="36" y="22" width="96" height="60" rx="9" fill="#121215" stroke="#3a3a42" />
+        <rect x="36" y="22" width="96" height="60" rx="9" fill="#2b2b33" />
         <rect x="48" y="44" width="16" height="12" rx="2.5" fill="#d9b45c" />
         <rect x="48" y="66" width="44" height="4" rx="2" fill="#f5f4ef" opacity=".55" />
         <circle cx="128" cy="84" r="15" fill="#e9c46a" />

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="nivo_bg">#131316</color>
+    <color name="colorPrimary">#C4C0FF</color>
+    <color name="colorPrimaryDark">#131316</color>
+    <color name="colorAccent">#C4C0FF</color>
+</resources>

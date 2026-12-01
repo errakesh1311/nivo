@@ -3,7 +3,7 @@ import { persist, createJSONStorage } from "zustand/middleware";
 import { JACKPOT, SCRATCH_PRIZES, billWithout, cleanState, coinsFor, key, pickWeighted, round2, today } from "./lib/core.js";
 import { demoState } from "./lib/demo.js";
 
-export const PROFILE = { name: "", onboarded: false, consentAt: null, since: null, notif: false, lock: null, installHidden: false };
+export const PROFILE = { name: "", onboarded: false, consentAt: null, since: null, theme: "system", notif: false, lock: null, installHidden: false, sms: false };
 const EMPTY = { cards: [], bills: {}, payments: [], scratch: [], coinLog: [], scores: [] };
 const DATA_KEYS = Object.keys(EMPTY);
 
@@ -165,9 +165,11 @@ export const useStore = create(
             onboarded: p.onboarded === true,
             consentAt: typeof p.consentAt === "string" ? p.consentAt : null,
             since: typeof p.since === "string" ? p.since : typeof p.consentAt === "string" ? p.consentAt : null,
+            theme: ["system", "light", "dark"].includes(p.theme) ? p.theme : "system",
             notif: p.notif === true,
             lock,
             installHidden: p.installHidden === true,
+            sms: p.sms === true,
           },
         };
       },

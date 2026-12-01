@@ -116,7 +116,7 @@ export default function Onboarding() {
           {step === 2 && (
             <>
               <div style={{ flex: 1 }}>
-                <span className="ic" style={{ width: 56, height: 56, marginTop: 24, color: "var(--green)" }}><ShieldCheck size={28} /></span>
+                <span className="ic" style={{ width: 56, height: 56, marginTop: 24, color: "var(--success)" }}><ShieldCheck size={28} /></span>
                 <h1 style={{ marginTop: 18 }}>Your data stays on your phone</h1>
                 <div className="stack" style={{ marginTop: 18 }}>
                   {[
@@ -126,7 +126,7 @@ export default function Onboarding() {
                     "You can back up or delete everything from Profile at any time.",
                   ].map((t) => (
                     <div key={t} className="row" style={{ alignItems: "flex-start" }}>
-                      <Check size={20} color="var(--green)" style={{ flex: "none", marginTop: 2 }} />
+                      <Check size={20} color="var(--success)" style={{ flex: "none", marginTop: 2 }} />
                       <span className="muted">{t}</span>
                     </div>
                   ))}

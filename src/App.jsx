@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, MotionConfig, motion } from "framer-motion";
-import { Gauge as GaugeIcon, Gift, House } from "lucide-react";
+import { CircleUserRound, Gauge as GaugeIcon, Gift, House } from "lucide-react";
 import { useStore } from "./store.js";
 import { useNav, vibrate } from "./nav.js";
 import { useData } from "./hooks.js";
-import { key, reminderPlan, reminderSnapshot } from "./lib/core.js";
-import { isNative, scheduleReminders } from "./lib/native.js";
+import { key, nick, reminderPlan, reminderSnapshot } from "./lib/core.js";
+import { rupee } from "./lib/format.js";
+import { autoFillFromSms } from "./lib/smsSync.js";
+import { isNative, onBackButton, scheduleReminders, setBarsTheme } from "./lib/native.js";
 import { notifyDue, saveSnapshot } from "./lib/notify.js";
 import Home from "./screens/Home.jsx";
 import CardDetail from "./screens/CardDetail.jsx";
@@ -18,16 +20,38 @@ import Lock from "./screens/Lock.jsx";
 import SheetHost from "./ui/Sheet.jsx";
 import { Burst, Toast } from "./ui/Overlays.jsx";
 import CardForm from "./sheets/CardForm.jsx";
+import SmsSheet from "./sheets/SmsSheet.jsx";
 import BillForm from "./sheets/BillForm.jsx";
 import { Confirm, InstallHelp, PickCard, PinSheet, Receipt, ReminderSheet, ScoreForm, ScratchSheet } from "./sheets/MoreSheets.jsx";
 
-const SHEETS = { card: CardForm, bill: BillForm, pick: PickCard, remind: ReminderSheet, score: ScoreForm, pin: PinSheet, install: InstallHelp, confirm: Confirm, receipt: Receipt, scratch: ScratchSheet };
-const SCREENS = { card: CardDetail, pay: Checkout, jackpot: Jackpot, profile: Profile };
+const SHEETS = { card: CardForm, bill: BillForm, pick: PickCard, remind: ReminderSheet, score: ScoreForm, pin: PinSheet, install: InstallHelp, confirm: Confirm, receipt: Receipt, scratch: ScratchSheet, sms: SmsSheet };
+const SCREENS = { card: CardDetail, pay: Checkout, jackpot: Jackpot };
 const TABS = [
   { id: "home", label: "Home", Icon: House, C: Home },
   { id: "rewards", label: "Rewards", Icon: Gift, C: Rewards },
   { id: "score", label: "Score", Icon: GaugeIcon, C: Score },
+  { id: "profile", label: "Profile", Icon: CircleUserRound, C: Profile },
 ];
+
+// Light, dark or follow the phone. Also keeps the browser bar and Android status bar in step.
+function useTheme(theme) {
+  useEffect(() => {
+    const root = document.documentElement;
+    const mq = window.matchMedia?.("(prefers-color-scheme: dark)");
+    const apply = () => {
+      if (theme === "system") root.removeAttribute("data-theme");
+      else root.setAttribute("data-theme", theme);
+      const dark = theme === "dark" || (theme === "system" && !!mq?.matches);
+      const bg = dark ? "#131316" : "#fcf8fd";
+      root.style.background = bg;
+      document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute("content", bg));
+      setBarsTheme(dark);
+    };
+    apply();
+    mq?.addEventListener?.("change", apply);
+    return () => mq?.removeEventListener?.("change", apply);
+  }, [theme]);
+}
 
 // Locks on start and again after a minute in the background.
 function useLock(lock) {
@@ -56,6 +80,15 @@ export default function App() {
   const d = useData();
   const [locked, unlock] = useLock(profile.lock);
   const refs = useRef({});
+  useTheme(profile.theme);
+
+  // Android back button: close the sheet or screen on top, then go to Home, then leave the app.
+  useEffect(() => onBackButton(() => {
+    const s = useNav.getState();
+    if (s.sheet || s.stack.length) { history.back(); return true; }
+    if (s.tab !== "home" && useStore.getState().profile.onboarded) { s.setTab("home"); return true; }
+    return false;
+  }), []);
 
   // Keep the service worker's reminder list fresh; show due reminders while the app is open.
   useEffect(() => {
@@ -67,6 +100,28 @@ export default function App() {
     saveSnapshot(items);
     if (profile.notif) notifyDue(items, key(d.t));
   }, [d.cards, d.bills, d.t, profile.notif]);
+
+  // Bills from SMS: on open and whenever the app comes back to the front, add bills the bank sent by SMS.
+  useEffect(() => {
+    if (!isNative() || !profile.sms || !profile.onboarded || locked) return;
+    let last = 0;
+    let busy = false;
+    const run = async () => {
+      if (document.hidden || busy || Date.now() - last < 60000) return;
+      busy = true;
+      last = Date.now();
+      try {
+        const added = await autoFillFromSms();
+        if (added.length === 1) useNav.getState().say(`Bill added from SMS: ${nick(added[0].card)}, ${rupee(added[0].sms.amount)}`);
+        else if (added.length > 1) useNav.getState().say(`${added.length} bills added from SMS`);
+      } finally {
+        busy = false;
+      }
+    };
+    run();
+    document.addEventListener("visibilitychange", run);
+    return () => document.removeEventListener("visibilitychange", run);
+  }, [profile.sms, profile.onboarded, locked]);
 
   // Home screen shortcuts: /?action=pay or /?action=rewards
   useEffect(() => {
@@ -96,7 +151,7 @@ export default function App() {
         <nav className="tabbar" aria-label="Main">
           {TABS.map(({ id, label, Icon }) => (
             <button key={id} className="tb" aria-current={tab === id ? "page" : undefined} onClick={() => goTab(id)}>
-              <Icon size={22} strokeWidth={tab === id ? 2.3 : 1.9} />
+              <span className="ind"><Icon size={24} strokeWidth={tab === id ? 2.2 : 1.8} /></span>
               {label}
             </button>
           ))}
@@ -110,10 +165,10 @@ export default function App() {
                 key={s.key}
                 className="pushed"
                 style={{ zIndex: 30 + i }}
-                initial={{ x: "100%" }}
-                animate={{ x: 0 }}
-                exit={{ x: "100%" }}
-                transition={{ type: "spring", damping: 34, stiffness: 320 }}
+                initial={{ x: 56, opacity: 0 }}
+                animate={{ x: 0, opacity: 1 }}
+                exit={{ x: 56, opacity: 0 }}
+                transition={{ duration: 0.3, ease: [0.2, 0, 0, 1] }}
               >
                 {S ? <S {...s.props} /> : null}
               </motion.div>

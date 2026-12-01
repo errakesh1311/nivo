@@ -8,18 +8,17 @@
     "build": "vite build && node scripts/build-sw.mjs",
     "preview": "vite preview --port 4173",
     "icons": "node scripts/make-icons.mjs",
-    "test": "node --test tests/logic.test.mjs"
+    "test": "node --test tests/logic.test.mjs tests/sms.test.mjs"
   },
   "dependencies": {
     "@capacitor/android": "9.0.0",
+    "@capacitor/app": "9.0.2",
     "@capacitor/core": "9.0.0",
     "@capacitor/filesystem": "9.0.0",
     "@capacitor/haptics": "9.0.0",
     "@capacitor/local-notifications": "9.0.0",
     "@capacitor/share": "9.0.2",
     "@capacitor/splash-screen": "9.0.2",
-    "@fontsource-variable/fraunces": "5.3.0",
-    "@fontsource-variable/plus-jakarta-sans": "5.3.0",
     "framer-motion": "14.14.0",
     "lucide-react": "1.85.0",
     "react": "19.3.1",

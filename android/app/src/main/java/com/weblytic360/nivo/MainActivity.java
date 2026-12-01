@@ -8,6 +8,8 @@ public class MainActivity extends BridgeActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        // Nivo's own plugins must be registered before the bridge starts.
+        registerPlugin(SmsInboxPlugin.class);
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
     }

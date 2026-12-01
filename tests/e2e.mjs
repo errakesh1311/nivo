@@ -25,7 +25,14 @@ page.on("pageerror", (e) => errors.push("pageerror: " + e.message));
 page.on("console", (m) => { if (m.type() === "error" && !/favicon|fonts\.g/.test(m.text())) errors.push("console: " + m.text()); });
 
 const shot = async (name) => { await sleep(450); await page.screenshot({ path: `${OUT}/${name}.png` }); };
-const click = async (sel) => { await page.waitForSelector(sel, { visible: true, timeout: 5000 }); await page.click(sel); await sleep(350); };
+// Scroll the target to the middle first, so the bottom navigation bar can't cover it.
+const click = async (sel) => {
+  const el = await page.waitForSelector(sel, { visible: true, timeout: 5000 });
+  await el.evaluate((e) => e.scrollIntoView({ block: "center", inline: "nearest" }));
+  await sleep(150);
+  await el.click();
+  await sleep(350);
+};
 const text = async () => page.evaluate(() => document.body.innerText);
 // innerText follows CSS text-transform, so compare without case.
 const has = async (t) => (await text()).toLowerCase().includes(t.toLowerCase());
@@ -44,12 +51,12 @@ try {
   await click(".ob button::-p-text(Next)");
   await shot("02-onboarding-3");
   await click(".ob button::-p-text(Get started)");
-  await typeIn("input.input", "Rakesh Kumar");
+  await typeIn(".ob input.input", "Rakesh Kumar");
   await click(".ob button::-p-text(Next)");
   await expect("Your data stays on your phone", "privacy step");
   const disabled = await page.$eval(".ob button.pop", (b) => b.disabled);
   disabled ? ok("continue disabled until consent") : fail("consent not enforced");
-  await click(".check input");
+  await click(".ob .check input");
   await click(".ob button::-p-text(Next)");
   await expect("Set an app lock?", "lock step");
   await click(".ob button::-p-text(Later)");
@@ -57,17 +64,29 @@ try {
   await click(".ob button::-p-text(Explore with sample cards)");
   await sleep(1300);
   await expect("Rakesh", "home greets by first name");
-  await expect("Total due", "hero shows total due");
+  await expect("due across", "summary line");
   await expect("₹31,090", "total of the two sample bills");
+  const tabs = await page.$$eval("nav.tabbar .tb", (els) => els.map((e) => e.innerText.trim()));
+  tabs.join(",") === "Home,Rewards,Score,Profile" ? ok("four Material tabs") : fail("tabs: " + tabs.join(","));
+  (await page.$(".billcard > .pop")) ? ok("big pay button under the card stack") : fail("no pay button on Home");
   await shot("03-home");
-  await scrollTab(560);
-  await shot("04-home-cards");
+
+  // Swipe the card stack: the bill panel and dots follow the card in focus
+  const firstBill = await page.$eval(".billcard", (e) => e.innerText);
+  await page.evaluate(() => { const d = document.querySelector(".tab.on .deck"); d.scrollTo({ left: d.firstElementChild.offsetWidth + 8 }); });
+  await sleep(900);
+  const dot = await page.$$eval(".tab.on .dots i", (els) => els.findIndex((e) => e.classList.contains("on")));
+  const secondBill = await page.$eval(".billcard", (e) => e.innerText);
+  dot === 1 && secondBill !== firstBill ? ok("swiping the stack focuses the next card") : fail(`swipe: dot ${dot}`);
+  await shot("04-home-swiped");
+  await page.evaluate(() => document.querySelector(".tab.on .deck").scrollTo({ left: 0 }));
+  await sleep(700);
   await scrollTab(5000);
   await shot("05-home-bottom");
   await scrollTab(0);
 
-  // Pay now -> pick a bill -> test checkout -> success -> scratch card
-  await click(".hero button.pop");
+  // Pay a bill -> pick a bill -> test checkout -> success -> scratch card
+  await click(".assist::-p-text(Pay a bill)");
   await expect("Which bill?", "bill picker");
   await shot("06-pick");
   await click(".sheet .li::-p-text(Signature)");
@@ -131,11 +150,11 @@ try {
   await shot("18-score-2");
   await scrollTab(0);
 
-  // Card detail
+  // Card detail: tap the card in focus
   await click("nav button::-p-text(Home)");
   await sleep(400);
-  await scrollTab(500);
-  await click(".tab.on .ctile .ccard");
+  await scrollTab(0);
+  await click(".tab.on .deck > div:not(.off) .ccard");
   await sleep(700);
   await expect("Payment history", "card detail");
   await shot("19-card-detail");
@@ -146,7 +165,7 @@ try {
   (await page.$(".pushed")) ? fail("back did not close detail") : ok("back button closes detail");
 
   // Add a real card: full number rejected, bill sheet follows, sample cards removed
-  await click(".tab.on .sec-h .link");
+  await click(".tab.on .assist::-p-text(Add card)");
   await page.waitForSelector("#c-bank");
   await select("#c-bank", "HDFC Bank");
   await typeIn("#c-name", "Millennia");
@@ -169,14 +188,14 @@ try {
   await shot("22-bill-form");
   await click(".sheet-foot button.pop");
   await sleep(900);
-  const cards = await page.$$eval(".tab.on .ctile", (els) => els.length);
+  const cards = await page.$$eval(".tab.on .deck .ccard", (els) => els.length);
   cards === 1 ? ok("only the real card remains") : fail(`expected 1 card, got ${cards}`);
   await expect("₹5,000", "real card shows its bill");
   await scrollTab(0);
   await shot("23-real-card");
 
   // Real card: confirm a payment made in the bank app
-  await click(".hero button.pop");
+  await click(".tab.on .billcard > .pop");
   await sleep(600);
   await expect("Live payments coming soon", "real card uses the confirm flow");
   await shot("24-confirm");
@@ -187,18 +206,30 @@ try {
   await shot("25-recorded");
   await click(".screen-foot button::-p-text(Done)");
   await sleep(700);
-  await expect("All clear", "home shows all clear");
+  await expect("Nothing due right now", "home shows nothing due");
+  await expect("Paid", "bill panel shows paid");
   await shot("26-all-clear");
 
-  // Profile: PIN lock
+  // Profile tab: theme and PIN lock
   await click(".avatar");
-  await expect("Your data", "profile opens");
+  await expect("Your data", "avatar opens the Profile tab");
   await shot("27-profile");
+  await click(".tab.on .seg button::-p-text(Dark)");
+  await sleep(300);
+  (await page.evaluate(() => document.documentElement.dataset.theme)) === "dark" ? ok("dark theme applies") : fail("dark theme not applied");
+  const bg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+  bg === "rgb(19, 19, 22)" ? ok("dark surface colour") : fail("dark background is " + bg);
+  await shot("27b-profile-dark");
+  await click("nav button::-p-text(Home)");
+  await shot("27c-home-dark");
+  await click("nav button::-p-text(Profile)");
+  await click(".tab.on .seg button::-p-text(System)");
+  await sleep(300);
+  (await page.evaluate(() => document.documentElement.hasAttribute("data-theme"))) ? fail("system theme not restored") : ok("theme back to system");
   await click("button.li::-p-text(App lock)");
   for (const d of "12341234") await click(`.pad button::-p-text(${d})`);
   await sleep(400);
   await expect("App lock is on", "PIN set");
-  await page.goBack();
   await sleep(400);
 
   await page.reload({ waitUntil: "networkidle0" });

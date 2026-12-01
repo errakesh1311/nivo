@@ -10,17 +10,19 @@ import { Field, SheetHead } from "../ui/kit.jsx";
 const DAYS = Array.from({ length: 31 }, (_, i) => i + 1);
 const PAN_ERR = "Only the last 4 digits. Never enter your full card number.";
 
-export default function CardForm({ card }) {
+// prefill: a card found in the bank's bill SMS ({ bank, l4, due, dueKey, amount, minDue }).
+export default function CardForm({ card, prefill }) {
   const saveCard = useStore((s) => s.saveCard);
   const deleteCard = useStore((s) => s.deleteCard);
   const hasDemo = useStore((s) => s.cards.some((c) => c.demo));
   const clearDemo = useStore((s) => s.clearDemo);
+  const setBill = useStore((s) => s.setBill);
   const { close, say, open } = useNav.getState();
   const edit = !!card;
   const [f, setF] = useState(() => ({
-    bank: card?.bank ?? "", name: card?.name ?? "", l4: card?.l4 ?? "", net: card?.net ?? "Visa",
+    bank: card?.bank ?? prefill?.bank ?? "", name: card?.name ?? "", l4: card?.l4 ?? prefill?.l4 ?? "", net: card?.net ?? (prefill?.bank === "American Express" ? "Amex" : "Visa"),
     color: card?.color ?? COLORS[useStore.getState().cards.filter((c) => !c.demo).length % COLORS.length],
-    due: card?.due ? String(card.due) : "", rem: String(card?.rem ?? 3),
+    due: card?.due ? String(card.due) : prefill?.due ? String(prefill.due) : "", rem: String(card?.rem ?? 3),
   }));
   const [err, setErr] = useState("");
   const [confirmDel, setConfirmDel] = useState(false);
@@ -54,6 +56,14 @@ export default function CardForm({ card }) {
     if (edit) {
       close();
       say("Card updated");
+      return;
+    }
+    // From SMS: the bill is already known.
+    if (prefill?.amount > 0) {
+      const dk = +f.due === prefill.due && prefill.dueKey ? prefill.dueKey : key(upcoming(c, today()));
+      setBill(c.id, dk, { amount: prefill.amount, minDue: prefill.minDue ?? null });
+      close();
+      say("Card and bill added");
       return;
     }
     // New card: go straight to this month's bill.

@@ -2,9 +2,9 @@
   "appId": "com.weblytic360.nivo",
   "appName": "Nivo",
   "webDir": "dist",
-  "backgroundColor": "#09090b",
+  "backgroundColor": "#fcf8fd",
   "android": {
-    "backgroundColor": "#09090b",
+    "backgroundColor": "#fcf8fd",
     "allowMixedContent": false,
     "webContentsDebuggingEnabled": false
   },
@@ -12,17 +12,17 @@
     "SystemBars": {
       "insetsHandling": "native",
       "initialViewportFitValueHint": "cover",
-      "style": "DARK"
+      "style": "DEFAULT"
     },
     "SplashScreen": {
       "launchShowDuration": 700,
       "launchAutoHide": true,
-      "backgroundColor": "#09090b",
+      "backgroundColor": "#fcf8fd",
       "showSpinner": false
     },
     "LocalNotifications": {
       "smallIcon": "ic_stat_nivo",
-      "iconColor": "#E9C46A"
+      "iconColor": "#4E3BF3"
     }
   }
 }

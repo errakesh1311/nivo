@@ -34,7 +34,7 @@ export default function CardDetail({ id }) {
         <div className="eyebrow green">This cycle</div>
         <div className="display" style={{ margin: "12px 0 8px" }}>Paid</div>
         <p className="small muted">
-          <span className="tick" style={{ display: "inline-grid", placeItems: "center", width: 20, height: 20, borderRadius: "50%", background: "var(--green)", color: "#04140b", verticalAlign: -4, marginRight: 8 }}><Check size={13} strokeWidth={3} /></span>
+          <span className="tick" style={{ display: "inline-grid", placeItems: "center", width: 20, height: 20, borderRadius: "50%", background: "var(--success)", color: "#04140b", verticalAlign: -4, marginRight: 8 }}><Check size={13} strokeWidth={3} /></span>
           {s.b?.paidOn ? `Paid on ${fmtD(parseKey(s.b.paidOn))}. ` : ""}Next bill due {fmtD(nextDue(c, s.u))}.
         </p>
       </>
