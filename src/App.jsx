@@ -1,48 +1,32 @@
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, MotionConfig, motion } from "framer-motion";
-import { ChartPie, CreditCard, House, Plus, Wallet } from "lucide-react";
+import { Gauge as GaugeIcon, Gift, House } from "lucide-react";
 import { useStore } from "./store.js";
 import { useNav, vibrate } from "./nav.js";
 import { useData } from "./hooks.js";
 import { key, reminderSnapshot } from "./lib/core.js";
 import { notifyDue, saveSnapshot } from "./lib/notify.js";
 import Home from "./screens/Home.jsx";
-import { CardDetail, Cards } from "./screens/Cards.jsx";
-import Spends from "./screens/Spends.jsx";
-import Insights from "./screens/Insights.jsx";
-import { BestCard, Profile, Rewards } from "./screens/More.jsx";
+import CardDetail from "./screens/CardDetail.jsx";
+import Checkout from "./screens/Checkout.jsx";
+import { Jackpot, Rewards } from "./screens/Rewards.jsx";
+import Score from "./screens/Score.jsx";
+import Profile from "./screens/Profile.jsx";
 import Onboarding from "./screens/Onboarding.jsx";
 import Lock from "./screens/Lock.jsx";
 import SheetHost from "./ui/Sheet.jsx";
 import { Burst, Toast } from "./ui/Overlays.jsx";
 import CardForm from "./sheets/CardForm.jsx";
-import SpendForm from "./sheets/SpendForm.jsx";
-import { BillForm, PayForm } from "./sheets/BillForms.jsx";
-import { AddMenu, Confirm, InstallHelp, PickCard, PinSheet, ReminderSheet, ScoreForm } from "./sheets/MoreSheets.jsx";
+import BillForm from "./sheets/BillForm.jsx";
+import { Confirm, InstallHelp, PickCard, PinSheet, Receipt, ReminderSheet, ScoreForm, ScratchSheet } from "./sheets/MoreSheets.jsx";
 
-const SHEETS = { card: CardForm, spend: SpendForm, bill: BillForm, pay: PayForm, add: AddMenu, pick: PickCard, remind: ReminderSheet, score: ScoreForm, pin: PinSheet, install: InstallHelp, confirm: Confirm };
-const SCREENS = { card: CardDetail, best: BestCard, rewards: Rewards, profile: Profile };
+const SHEETS = { card: CardForm, bill: BillForm, pick: PickCard, remind: ReminderSheet, score: ScoreForm, pin: PinSheet, install: InstallHelp, confirm: Confirm, receipt: Receipt, scratch: ScratchSheet };
+const SCREENS = { card: CardDetail, pay: Checkout, jackpot: Jackpot, profile: Profile };
 const TABS = [
   { id: "home", label: "Home", Icon: House, C: Home },
-  { id: "cards", label: "Cards", Icon: CreditCard, C: Cards },
-  { id: "add" },
-  { id: "spends", label: "Spends", Icon: Wallet, C: Spends },
-  { id: "insights", label: "Insights", Icon: ChartPie, C: Insights },
+  { id: "rewards", label: "Rewards", Icon: Gift, C: Rewards },
+  { id: "score", label: "Score", Icon: GaugeIcon, C: Score },
 ];
-
-function useTheme(theme) {
-  useEffect(() => {
-    const mq = window.matchMedia("(prefers-color-scheme: dark)");
-    const apply = () => {
-      const dark = theme === "dark" || (theme === "system" && mq.matches);
-      document.documentElement.dataset.theme = dark ? "dark" : "light";
-      document.querySelector('meta[name="theme-color"]')?.setAttribute("content", dark ? "#0d0c18" : "#f4f3fa");
-    };
-    apply();
-    mq.addEventListener("change", apply);
-    return () => mq.removeEventListener("change", apply);
-  }, [theme]);
-}
 
 // Locks on start and again after a minute in the background.
 function useLock(lock) {
@@ -67,11 +51,10 @@ export default function App() {
   const profile = useStore((s) => s.profile);
   const tab = useNav((s) => s.tab);
   const stack = useNav((s) => s.stack);
-  const { setTab, open, push } = useNav.getState();
+  const { setTab, open } = useNav.getState();
   const d = useData();
   const [locked, unlock] = useLock(profile.lock);
   const refs = useRef({});
-  useTheme(profile.theme);
 
   // Keep the service worker's reminder list fresh; show due reminders while the app is open.
   useEffect(() => {
@@ -80,15 +63,15 @@ export default function App() {
     if (profile.notif) notifyDue(items, key(d.t));
   }, [d.cards, d.bills, d.t, profile.notif]);
 
-  // Home screen shortcuts: /?action=spend or /?action=best
+  // Home screen shortcuts: /?action=pay or /?action=rewards
   useEffect(() => {
     if (!profile.onboarded || locked) return;
     const a = new URLSearchParams(location.search).get("action");
     if (!a) return;
     history.replaceState(history.state, "", location.pathname);
-    if (a === "spend") open("spend");
-    if (a === "best") push("best");
-  }, [profile.onboarded, locked, open, push]);
+    if (a === "pay" && useStore.getState().cards.length) open("pick");
+    if (a === "rewards") setTab("rewards");
+  }, [profile.onboarded, locked, open, setTab]);
 
   function goTab(id) {
     if (id === tab) refs.current[id]?.scrollTo({ top: 0, behavior: "smooth" });
@@ -99,25 +82,19 @@ export default function App() {
   return (
     <MotionConfig reducedMotion="user">
       <div className="app">
-        {TABS.filter((t) => t.C).map(({ id, C }) => (
+        {TABS.map(({ id, C }) => (
           <section key={id} ref={(el) => (refs.current[id] = el)} className={"tab" + (tab === id ? " on" : "")} inert={tab !== id} aria-hidden={tab !== id}>
             <C />
           </section>
         ))}
 
         <nav className="tabbar" aria-label="Main">
-          {TABS.map(({ id, label, Icon }) =>
-            id === "add" ? (
-              <button key="add" className="fab" aria-label="Add: spend, card or payment" onClick={() => { vibrate(8); open("add"); }}>
-                <Plus size={28} strokeWidth={2.6} />
-              </button>
-            ) : (
-              <button key={id} className="tb" aria-current={tab === id ? "page" : undefined} onClick={() => goTab(id)}>
-                <Icon size={23} strokeWidth={tab === id ? 2.4 : 2} />
-                {label}
-              </button>
-            ),
-          )}
+          {TABS.map(({ id, label, Icon }) => (
+            <button key={id} className="tb" aria-current={tab === id ? "page" : undefined} onClick={() => goTab(id)}>
+              <Icon size={22} strokeWidth={tab === id ? 2.3 : 1.9} />
+              {label}
+            </button>
+          ))}
         </nav>
 
         <AnimatePresence>

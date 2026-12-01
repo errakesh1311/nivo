@@ -51,7 +51,7 @@ export const useNav = create((set, get) => ({
   },
   say: (text, action) => set({ toast: { text, action, key: Date.now() } }),
   hush: () => set({ toast: null }),
-  celebrate: (pts) => set({ burst: { pts, key: Date.now() } }),
+  celebrate: (pts, text) => set({ burst: { pts, text, key: Date.now() } }),
   calm: () => set({ burst: null }),
 }));
 

@@ -1,13 +1,15 @@
-import { useState } from "react";
-import { BellRing, CalendarPlus, CreditCard, Download, Gauge, MessageCircle, ReceiptText, Share, SquarePlus, Target, Wallet } from "lucide-react";
-import { BUREAUS, cardStatus, gcalUrl, icsFile, isKey, key, nick, num, ord, today, waText } from "../lib/core.js";
-import { days, fmtD, rupee } from "../lib/format.js";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { BellRing, CalendarPlus, Download, MessageCircle, Share, SquarePlus } from "lucide-react";
+import { BUREAUS, METHODS, coinsFor, gcalUrl, icsFile, isKey, key, label, nick, num, owed, parseKey, payTarget, today, waText } from "../lib/core.js";
+import { days, fmtD, fmtS, leftText, n0, ord, rupee } from "../lib/format.js";
 import { checkPin, hashPin, newSalt } from "../lib/pin.js";
 import { enableNotifs, notifState, testNotif } from "../lib/notify.js";
 import { APP } from "../config.js";
+import { useData } from "../hooks.js";
 import { useStore, uid } from "../store.js";
 import { useNav, vibrate } from "../nav.js";
-import { Field, Seg, SheetHead, Toggle } from "../ui/kit.jsx";
+import { Skin } from "../screens/Checkout.jsx";
+import { CoinIcon, Field, Seg, SheetHead, Toggle } from "../ui/kit.jsx";
 
 export function download(name, text, type) {
   const url = URL.createObjectURL(new Blob([text], { type }));
@@ -18,58 +20,181 @@ export function download(name, text, type) {
   setTimeout(() => URL.revokeObjectURL(url), 4000);
 }
 
-export function AddMenu() {
-  const { open, swap } = useNav.getState();
-  const hasCards = useStore((s) => s.cards.length > 0);
-  const items = [
-    { icon: Wallet, t: "Add a spend", s: "How much, and on which card", run: () => open("spend") },
-    { icon: ReceiptText, t: "Mark a bill paid", s: "Log a payment and earn coins", run: () => open(hasCards ? "pick" : "card") },
-    { icon: Target, t: "Which card should I use?", s: "Find the card that earns the most", run: () => swap("best") },
-    { icon: CreditCard, t: "Add a new card", s: "Bank, card name and last 4 digits", run: () => open("card") },
-    { icon: Gauge, t: "Log credit score", s: "Track your score every month", run: () => open("score") },
-  ];
+// "Pay now" with several bills due: pick one, then the sheet turns into the checkout screen.
+export function PickCard() {
+  const d = useData();
+  const swap = useNav((s) => s.swap);
+  const list = d.dues.filter((s) => s.overdue || !s.paid);
   return (
     <>
-      <SheetHead title="What would you like to do?" />
+      <SheetHead title="Which bill?" />
       <div className="sheet-body">
         <div className="list">
-          {items.map(({ icon: I, t, s, run }) => (
-            <button key={t} className="li" onClick={run}>
-              <span className="ic" style={{ background: "var(--brand-soft)", color: "var(--brand)" }}><I size={20} /></span>
-              <div><div className="t">{t}</div><div className="s">{s}</div></div>
-            </button>
-          ))}
+          {list.map((s) => {
+            const t = payTarget(s);
+            const amt = s.overdue ? s.overdue.owed : owed(s.b);
+            return (
+              <button key={s.c.id} className="li" onClick={() => swap("pay", { cardId: s.c.id, due: key(t.due) })}>
+                <Skin card={s.c} />
+                <div className="grow">
+                  <div className="t">{nick(s.c)}</div>
+                  <div className="s" style={s.overdue ? { color: "var(--red)" } : undefined}>{s.overdue ? `Overdue since ${fmtS(s.overdue.due)}` : `Due ${fmtD(s.u)} · ${leftText(s.left)}`}</div>
+                </div>
+                <div className="r amt num">{amt != null ? rupee(amt) : "Enter amount"}</div>
+              </button>
+            );
+          })}
         </div>
       </div>
     </>
   );
 }
 
-export function PickCard() {
-  const cards = useStore((s) => s.cards);
-  const bills = useStore((s) => s.bills);
-  const open = useNav((s) => s.open);
-  const t = today();
+export function Receipt({ id }) {
+  const p = useStore((s) => s.payments.find((x) => x.id === id));
+  const card = useStore((s) => s.cards.find((c) => c.id === p?.cardId));
+  const { close, say } = useNav.getState();
+  const [del, setDel] = useState(false);
+  if (!p) {
+    return (
+      <>
+        <SheetHead title="Payment" />
+        <div className="sheet-body"><p className="muted">This payment was deleted.</p></div>
+      </>
+    );
+  }
+  const coins = coinsFor(p);
+  function remove() {
+    if (!del) return setDel(true);
+    const st = useStore.getState();
+    const snap = st.snapshot();
+    st.deletePayment(p.id);
+    close();
+    say("Payment deleted", { label: "Undo", run: () => useStore.getState().restore(snap) });
+  }
   return (
     <>
-      <SheetHead title="Which bill did you pay?" />
+      <SheetHead title={rupee(p.amount)} />
       <div className="sheet-body">
-        <div className="list">
-          {cards.map((c) => {
-            const st = cardStatus(c, bills, t);
-            const target = st.overdue ? st.overdue.due : st.u;
-            return (
-              <button key={c.id} className="li" onClick={() => open("pay", { cardId: c.id, due: key(target) })}>
-                <span className="ic" style={{ background: "var(--brand-soft)", color: "var(--brand)" }}><CreditCard size={20} /></span>
-                <div>
-                  <div className="t">{nick(c)}</div>
-                  <div className="s">{st.overdue ? `Overdue · ${fmtD(st.overdue.due)}` : st.paid ? "Paid for this cycle" : `Due ${fmtD(st.u)}`}</div>
-                </div>
-                <div className="r amt num">{st.overdue ? rupee(st.overdue.owed) : st.b?.amount != null ? rupee(Math.max(0, st.b.amount - (st.b.paid || 0))) : ""}</div>
-              </button>
-            );
-          })}
+        <div><span className={"pill " + (p.test ? "sun" : "ok")}>{p.test ? "Test payment" : "Confirmed by you"}</span></div>
+        <div className="panel" style={{ padding: "6px 16px" }}>
+          <div className="kv"><span>Card</span><b>{card ? label(card) : "Removed card"}</b></div>
+          <div className="kv"><span>For bill due</span><b>{fmtD(parseKey(p.due))}</b></div>
+          <div className="kv"><span>Paid on</span><b>{fmtD(parseKey(p.date))}</b></div>
+          <div className="kv"><span>Paid with</span><b>{METHODS[p.method]}</b></div>
+          {p.ref && <div className="kv"><span>Reference</span><b className="num">{p.ref}</b></div>}
+          <div className="kv"><span>Coins</span><b className={coins ? "gold" : ""}>{coins ? `+${n0(coins)}` : "None, paid after the due date"}</b></div>
         </div>
+        {p.test && <p className="hint">Test payments move no money. They show how paying in {APP.name} will work.</p>}
+      </div>
+      <div className="sheet-foot">
+        <button className="btn danger block" onClick={remove}>{del ? "Sure? Delete this payment" : "Delete payment"}</button>
+      </div>
+    </>
+  );
+}
+
+export function ScratchSheet({ id }) {
+  const sc = useStore((s) => s.scratch.find((x) => x.id === id));
+  const scratchCard = useStore((s) => s.scratchCard);
+  const { close, celebrate } = useNav.getState();
+  const ref = useRef(null);
+  const [wasDone] = useState(!!sc?.done);
+  const [revealed, setRevealed] = useState(!!sc?.done);
+  const doneRef = useRef(!!sc?.done);
+
+  const reveal = useCallback(() => {
+    if (doneRef.current) return;
+    doneRef.current = true;
+    setRevealed(true);
+    const prize = scratchCard(id);
+    vibrate([10, 40, 20]);
+    if (prize) setTimeout(() => celebrate(prize, "Scratch card bonus"), 450);
+  }, [id, scratchCard, celebrate]);
+
+  useEffect(() => {
+    const cv = ref.current;
+    if (!cv || doneRef.current) return;
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const W = cv.clientWidth, H = cv.clientHeight;
+    cv.width = Math.round(W * dpr);
+    cv.height = Math.round(H * dpr);
+    const ctx = cv.getContext("2d", { willReadFrequently: true });
+    if (!ctx) return;
+    ctx.scale(dpr, dpr);
+    const g = ctx.createLinearGradient(0, 0, W, H);
+    g.addColorStop(0, "#f6dc92");
+    g.addColorStop(0.55, "#c9a24a");
+    g.addColorStop(1, "#9c7726");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = "rgba(255,255,255,0.16)";
+    ctx.lineWidth = 6;
+    for (let x = -H; x < W; x += 18) { ctx.beginPath(); ctx.moveTo(x, H); ctx.lineTo(x + H, 0); ctx.stroke(); }
+    ctx.fillStyle = "#3a2a08";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.font = "800 15px 'Plus Jakarta Sans Variable', system-ui, sans-serif";
+    if ("letterSpacing" in ctx) ctx.letterSpacing = "4px";
+    ctx.fillText("SCRATCH HERE", W / 2, H / 2);
+
+    let drawing = false, last = null, moves = 0;
+    const pos = (e) => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+    const check = () => {
+      const data = ctx.getImageData(0, 0, cv.width, cv.height).data;
+      let clear = 0, n = 0;
+      for (let i = 3; i < data.length; i += 64) { n++; if (data[i] < 40) clear++; }
+      if (n && clear / n > 0.45) reveal();
+    };
+    // Clear a trail of discs between pointer samples, so fast swipes leave no gaps.
+    const dot = (x, y) => { ctx.beginPath(); ctx.arc(x, y, 27, 0, Math.PI * 2); ctx.fill(); };
+    const draw = (p) => {
+      ctx.globalCompositeOperation = "destination-out";
+      ctx.fillStyle = "#000";
+      if (last) {
+        const n = Math.max(1, Math.ceil(Math.hypot(p[0] - last[0], p[1] - last[1]) / 7));
+        for (let i = 1; i <= n; i++) dot(last[0] + ((p[0] - last[0]) * i) / n, last[1] + ((p[1] - last[1]) * i) / n);
+      } else dot(p[0], p[1]);
+      last = p;
+      if (++moves % 5 === 0) check();
+    };
+    const down = (e) => { drawing = true; last = null; cv.setPointerCapture?.(e.pointerId); draw(pos(e)); };
+    const move = (e) => { if (drawing) draw(pos(e)); };
+    const up = () => { if (!drawing) return; drawing = false; last = null; check(); };
+    cv.addEventListener("pointerdown", down);
+    cv.addEventListener("pointermove", move);
+    cv.addEventListener("pointerup", up);
+    cv.addEventListener("pointercancel", up);
+    return () => {
+      cv.removeEventListener("pointerdown", down);
+      cv.removeEventListener("pointermove", move);
+      cv.removeEventListener("pointerup", up);
+      cv.removeEventListener("pointercancel", up);
+    };
+  }, [reveal]);
+
+  if (!sc) {
+    return (
+      <>
+        <SheetHead title="Scratch card" />
+        <div className="sheet-body"><p className="muted">This scratch card is no longer available.</p></div>
+      </>
+    );
+  }
+  return (
+    <>
+      <SheetHead title={revealed ? "You won!" : "Scratch card"} />
+      <div className="sheet-body" style={{ paddingBottom: 28 }}>
+        <p className="muted small" style={{ textAlign: "center" }}>{revealed ? `${APP.coins} added to your balance.` : "Scratch the card with your finger to reveal your bonus."}</p>
+        <div className="scratch-wrap">
+          <div className="scratch-prize">
+            <CoinIcon size={56} />
+            <span className="v num">+{n0(sc.prize)}</span>
+            <span className="eyebrow gold">{APP.coins}</span>
+          </div>
+          {!wasDone && <canvas ref={ref} aria-hidden="true" style={{ opacity: revealed ? 0 : 1, pointerEvents: revealed ? "none" : "auto" }} />}
+        </div>
+        {revealed ? <button className="pop block" onClick={close}>Collect</button> : <button className="btn block" onClick={reveal}>Reveal without scratching</button>}
       </div>
     </>
   );
@@ -100,7 +225,7 @@ export function ReminderSheet({ cardId }) {
       <SheetHead title="Reminders" />
       <div className="sheet-body">
         <div className="panel row" style={{ padding: 16 }}>
-          <span className="ic" style={{ background: "var(--brand-soft)", color: "var(--brand)" }}><BellRing size={20} /></span>
+          <span className="ic"><BellRing size={19} /></span>
           <div className="grow">
             <div style={{ fontWeight: 700 }}>Phone notifications</div>
             <div className="tiny">{perm === "unsupported" ? "Not supported in this browser. Try installing the app." : perm === "denied" ? "Allow notifications in your browser settings" : "We'll remind you before each due date"}</div>
@@ -108,29 +233,25 @@ export function ReminderSheet({ cardId }) {
           <Toggle on={notif && perm === "granted"} onChange={toggle} label="Notifications" />
         </div>
         {notif && perm === "granted" && (
-          <button className="btn line block sm" onClick={() => testNotif(APP.name).then(() => say("Test notification sent")).catch(() => say("Couldn't send the notification"))}>
+          <button className="btn block sm" onClick={() => testNotif(APP.name).then(() => say("Test notification sent")).catch(() => say("Couldn't send the notification"))}>
             Send a test notification
           </button>
         )}
         <p className="hint">For reminders you can count on, add them to your calendar too. They repeat every month, even when the app is closed.</p>
         {list.map((c) => (
           <div key={c.id} className="panel" style={{ padding: 16 }}>
-            <div className="row between">
-              <div>
-                <div style={{ fontWeight: 800 }}>{nick(c)}</div>
-                <div className="tiny">Due on the {ord(c.due)} of every month · reminder {days(c.rem)} before</div>
-              </div>
-            </div>
+            <div style={{ fontWeight: 800 }}>{nick(c)}</div>
+            <div className="tiny">Due on the {ord(c.due)} of every month · reminder {days(c.rem)} before</div>
             <div className="btns" style={{ marginTop: 12 }}>
-              <a className="btn sm ghost" href={gcalUrl(c, t)} target="_blank" rel="noopener noreferrer"><CalendarPlus size={18} /> Google Calendar</a>
-              <a className="btn sm ghost" href={"https://wa.me/?text=" + encodeURIComponent(waText(c, t, fmtD))} target="_blank" rel="noopener noreferrer"><MessageCircle size={18} /> WhatsApp</a>
+              <a className="btn sm" href={gcalUrl(c, t)} target="_blank" rel="noopener noreferrer"><CalendarPlus size={17} /> Calendar</a>
+              <a className="btn sm" href={"https://wa.me/?text=" + encodeURIComponent(waText(c, t, fmtD))} target="_blank" rel="noopener noreferrer"><MessageCircle size={17} /> WhatsApp</a>
             </div>
             <button className="link" onClick={() => copy(c)}>Copy text</button>
           </div>
         ))}
         {list.length > 0 && (
-          <button className="btn line block" onClick={() => { download(`${APP.name.toLowerCase()}-reminders.ics`, icsFile(list, t), "text/calendar"); say("Calendar file downloaded"); }}>
-            <Download size={18} /> Calendar file for all cards (.ics)
+          <button className="btn block" onClick={() => { download(`${APP.name.toLowerCase()}-reminders.ics`, icsFile(list, t), "text/calendar"); say("Calendar file downloaded"); }}>
+            <Download size={17} /> Calendar file for all cards (.ics)
           </button>
         )}
       </div>
@@ -174,7 +295,7 @@ export function ScoreForm({ score }) {
       </div>
       <div className="sheet-foot btns">
         {score && <button className="btn danger" onClick={() => { deleteScore(score.id); close(); say("Entry deleted"); }} style={{ flex: 0.7 }}>Delete</button>}
-        <button className="btn" onClick={save}>Save</button>
+        <button className="pop" onClick={save}>Save</button>
       </div>
     </>
   );
@@ -225,7 +346,7 @@ export function PinSheet() {
       <div className="sheet-body" style={{ paddingBottom: 28 }}>
         {step === "choice" ? (
           <div className="stack">
-            <button className="btn block" onClick={() => { setStep("new"); setPin(""); }}>Change PIN</button>
+            <button className="pop block" onClick={() => { setStep("new"); setPin(""); }}>Change PIN</button>
             <button className="btn block danger" onClick={() => { setProfile({ lock: null }); close(); say("App lock is off"); }}>Remove lock</button>
           </div>
         ) : (
@@ -279,8 +400,8 @@ export function Confirm({ title, text, yes, danger, run }) {
         <p className="muted">{text}</p>
       </div>
       <div className="sheet-foot btns">
-        <button className="btn ghost" onClick={close}>Cancel</button>
-        <button className={"btn" + (danger ? " danger" : "")} onClick={() => { close(); setTimeout(run, 30); }}>{yes}</button>
+        <button className="btn" onClick={close}>Cancel</button>
+        <button className={danger ? "pop red" : "pop"} onClick={() => { close(); setTimeout(run, 30); }}>{yes}</button>
       </div>
     </>
   );

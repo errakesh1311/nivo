@@ -31,8 +31,8 @@ export default function Lock({ onOpen }) {
   return (
     <div className="lock" role="dialog" aria-label="App lock">
       <div style={{ textAlign: "center" }}>
-        <span className="ic" style={{ width: 64, height: 64, borderRadius: 22, margin: "0 auto", background: "var(--brand-soft)", color: "var(--brand)" }}><LockKeyhole size={30} /></span>
-        <h1 style={{ fontSize: 24, fontWeight: 800, marginTop: 16 }}>{name ? `Welcome back, ${name.split(" ")[0]}` : APP.name}</h1>
+        <span className="ic" style={{ width: 64, height: 64, margin: "0 auto" }}><LockKeyhole size={28} /></span>
+        <h1 className="serif" style={{ fontSize: 30, marginTop: 18 }}>{name ? `Welcome back, ${name.split(" ")[0]}` : APP.name}</h1>
         <p className="muted" style={{ marginTop: 6 }}>Enter your PIN</p>
         <div className={"pin-dots" + (bad ? " shake" : "")}>
           {[0, 1, 2, 3].map((i) => <i key={i} className={pin.length > i ? "on" : ""} />)}

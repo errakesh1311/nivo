@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useStore } from "./store.js";
-import { coinTotal, duesList, streak, today } from "./lib/core.js";
+import { coinBalance, duesList, lifetime, streak, tierOf, today, totals } from "./lib/core.js";
 
 export function useToday() {
   const [t, setT] = useState(today);
@@ -22,13 +22,24 @@ export function useToday() {
 export function useData() {
   const cards = useStore((s) => s.cards);
   const bills = useStore((s) => s.bills);
-  const spends = useStore((s) => s.spends);
+  const payments = useStore((s) => s.payments);
+  const scratch = useStore((s) => s.scratch);
+  const coinLog = useStore((s) => s.coinLog);
   const scores = useStore((s) => s.scores);
   const t = useToday();
-  return useMemo(
-    () => ({ cards, bills, spends, scores, t, dues: duesList(cards, bills, t), coins: coinTotal(cards, bills), streak: streak(cards, bills, t) }),
-    [cards, bills, spends, scores, t],
-  );
+  return useMemo(() => {
+    const dues = duesList(cards, bills, t);
+    const life = lifetime(payments, coinLog);
+    return {
+      cards, bills, payments, scratch, coinLog, scores, t, dues,
+      total: totals(dues),
+      balance: coinBalance(payments, coinLog),
+      life,
+      tier: tierOf(life),
+      streak: streak(cards, bills, t),
+      unscratched: scratch.filter((x) => !x.done),
+    };
+  }, [cards, bills, payments, scratch, coinLog, scores, t]);
 }
 
 // Flips to true one frame after mount, so CSS transitions can animate from zero.
@@ -41,21 +52,24 @@ export function useMounted() {
   return m;
 }
 
-// Animated number for hero figures.
+// Animated number for hero figures. Counts from the value it last showed, so updates roll instead of restarting.
 export function useCount(value, ms = 700) {
   const [v, setV] = useState(0);
+  const shown = useRef(0);
   useEffect(() => {
     if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
+      shown.current = value;
       setV(value);
       return;
     }
     let raf, start;
-    const from = 0;
+    const from = shown.current;
     const step = (ts) => {
       if (!start) start = ts;
       const p = Math.min(1, (ts - start) / ms);
-      const e = 1 - Math.pow(1 - p, 3);
-      setV(from + (value - from) * e);
+      const nv = from + (value - from) * (1 - Math.pow(1 - p, 3));
+      shown.current = nv;
+      setV(nv);
       if (p < 1) raf = requestAnimationFrame(step);
     };
     raf = requestAnimationFrame(step);

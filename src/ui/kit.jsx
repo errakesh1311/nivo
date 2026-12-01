@@ -1,33 +1,42 @@
-import { ChevronLeft, Fuel, Plane, QrCode, ReceiptText, Shapes, ShoppingBag, ShoppingBasket, UtensilsCrossed, X } from "lucide-react";
-import { CAT_COLORS } from "../config.js";
+import { useId } from "react";
+import { ChevronLeft, X } from "lucide-react";
 import { useNav } from "../nav.js";
 import { useSheet } from "./Sheet.jsx";
 
-export const CAT_ICON = { online: ShoppingBag, dining: UtensilsCrossed, grocery: ShoppingBasket, fuel: Fuel, travel: Plane, bills: ReceiptText, upi: QrCode, other: Shapes };
+const useSvgId = (p) => p + useId().replace(/[^a-zA-Z0-9_-]/g, "");
 
-export function CatIcon({ cat, size = 20 }) {
-  const I = CAT_ICON[cat] || Shapes;
-  const c = CAT_COLORS[cat] || CAT_COLORS.other;
+export function CoinIcon({ size = 20 }) {
+  const g = useSvgId("coin");
   return (
-    <span className="ic" style={{ background: `color-mix(in srgb, ${c} 14%, transparent)`, color: c }}>
-      <I size={size} strokeWidth={2.2} />
-    </span>
+    <svg width={size} height={size} viewBox="0 0 40 40" aria-hidden="true" style={{ flex: "none", display: "block" }}>
+      <defs>
+        <radialGradient id={g} cx=".35" cy=".3" r=".9">
+          <stop offset="0" stopColor="#fff1c2" />
+          <stop offset=".55" stopColor="#e9c46a" />
+          <stop offset="1" stopColor="#9c7726" />
+        </radialGradient>
+      </defs>
+      <circle cx="20" cy="20" r="19" fill={`url(#${g})`} />
+      <circle cx="20" cy="20" r="14.5" fill="none" stroke="#7a5b12" strokeOpacity=".45" strokeWidth="1.5" />
+      <path d="M14.8 25.6V14.4l10.4 11.2V14.4" fill="none" stroke="#5c430c" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
   );
 }
 
-export function Back({ title, sub, right }) {
+export function Back({ title, sub, eyebrow, right }) {
   const pop = useNav((s) => s.pop);
   return (
     <>
       <div className="bar">
         <button className="back" onClick={pop} aria-label="Back">
-          <ChevronLeft size={22} /> Back
+          <ChevronLeft size={20} /> Back
         </button>
         {right}
       </div>
       {title && (
-        <div className="top" style={{ marginTop: 2 }}>
+        <div className="top">
           <div>
+            {eyebrow && <div className="eyebrow" style={{ marginBottom: 8 }}>{eyebrow}</div>}
             <h1>{title}</h1>
             {sub && <p className="sub">{sub}</p>}
           </div>
@@ -99,33 +108,18 @@ export function Toggle({ on, onChange, label }) {
 export function Empty({ title, text, children }) {
   return (
     <div className="empty">
-      <svg className="art" viewBox="0 0 120 90" aria-hidden="true">
-        <rect x="18" y="22" width="78" height="50" rx="9" fill="var(--brand-soft)" />
-        <rect x="28" y="12" width="78" height="50" rx="9" fill="var(--brand)" opacity=".9" />
-        <rect x="38" y="24" width="14" height="10" rx="2.5" fill="#ffd166" />
-        <rect x="38" y="44" width="40" height="5" rx="2.5" fill="#fff" opacity=".7" />
-        <circle cx="96" cy="66" r="13" fill="#ffc15a" />
-        <circle cx="96" cy="66" r="7" fill="none" stroke="#fff" strokeWidth="2.5" opacity=".8" />
+      <svg className="art" viewBox="0 0 150 110" aria-hidden="true">
+        <rect x="22" y="30" width="96" height="60" rx="9" fill="#1f8465" transform="rotate(-8 70 60)" />
+        <rect x="30" y="24" width="96" height="60" rx="9" fill="#34343d" transform="rotate(-2 78 54)" />
+        <rect x="36" y="22" width="96" height="60" rx="9" fill="#121215" stroke="#3a3a42" />
+        <rect x="48" y="44" width="16" height="12" rx="2.5" fill="#d9b45c" />
+        <rect x="48" y="66" width="44" height="4" rx="2" fill="#f5f4ef" opacity=".55" />
+        <circle cx="128" cy="84" r="15" fill="#e9c46a" />
+        <path d="M122.5 89.5v-11l11 11v-11" fill="none" stroke="#5c430c" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
       </svg>
-      <h2 style={{ fontSize: 19, fontWeight: 800 }}>{title}</h2>
-      {text && <p className="muted small" style={{ maxWidth: 300 }}>{text}</p>}
+      <h2>{title}</h2>
+      {text && <p className="muted small" style={{ maxWidth: 310 }}>{text}</p>}
       {children}
-    </div>
-  );
-}
-
-export function UtilBar({ value }) {
-  if (value == null) return null;
-  const p = Math.min(100, Math.round(value * 100));
-  return (
-    <div className="util">
-      <div className="row between tiny">
-        <span>Limit used</span>
-        <b style={{ color: p > 50 ? "var(--coral)" : p > 30 ? "var(--sun)" : "var(--mint)" }}>{p}%</b>
-      </div>
-      <div className="util-bar">
-        <i className={p > 50 ? "bad" : p > 30 ? "warn" : ""} style={{ width: `${Math.max(2, p)}%` }} />
-      </div>
     </div>
   );
 }

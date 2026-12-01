@@ -4,19 +4,19 @@ import sharp from "sharp";
 
 const art = `
   <g transform="rotate(-10 256 250)">
-    <rect x="112" y="150" width="288" height="184" rx="32" fill="url(#c)"/>
-    <rect x="146" y="198" width="56" height="42" rx="10" fill="#FFD166"/>
-    <rect x="146" y="280" width="128" height="18" rx="9" fill="#5B4BFF" opacity=".35"/>
-    <rect x="290" y="280" width="62" height="18" rx="9" fill="#5B4BFF" opacity=".2"/>
+    <rect x="112" y="150" width="288" height="184" rx="32" fill="url(#c)" stroke="#55555f" stroke-width="4"/>
+    <rect x="146" y="198" width="56" height="42" rx="10" fill="#d9b45c"/>
+    <rect x="146" y="280" width="128" height="18" rx="9" fill="#f5f4ef" opacity=".55"/>
+    <rect x="290" y="280" width="62" height="18" rx="9" fill="#f5f4ef" opacity=".3"/>
   </g>
-  <circle cx="352" cy="340" r="70" fill="url(#coin)" stroke="#FFFFFF" stroke-width="12"/>
-  <path d="M328 366 V316 L376 366 V316" fill="none" stroke="#FFFFFF" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>`;
+  <circle cx="352" cy="340" r="70" fill="url(#coin)" stroke="#09090b" stroke-width="12"/>
+  <path d="M328 366 V316 L376 366 V316" fill="none" stroke="#5c430c" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>`;
 
 const defs = `
   <defs>
-    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7C6CFF"/><stop offset="1" stop-color="#3F2FE0"/></linearGradient>
-    <linearGradient id="c" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#E4E0FF"/></linearGradient>
-    <radialGradient id="coin" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="#FFE8A3"/><stop offset=".6" stop-color="#F5A524"/><stop offset="1" stop-color="#C27A00"/></radialGradient>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1c1c21"/><stop offset="1" stop-color="#050506"/></linearGradient>
+    <linearGradient id="c" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a3a44"/><stop offset="1" stop-color="#16161a"/></linearGradient>
+    <radialGradient id="coin" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="#FFF1C2"/><stop offset=".55" stop-color="#E9C46A"/><stop offset="1" stop-color="#9C7726"/></radialGradient>
   </defs>`;
 
 const svg = ({ radius = 0, scale = 1 } = {}) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">${defs}

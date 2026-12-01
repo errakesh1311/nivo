@@ -6,61 +6,49 @@ import { hashPin, newSalt } from "../lib/pin.js";
 import { useStore } from "../store.js";
 import { useNav, vibrate } from "../nav.js";
 import { PinPad } from "../sheets/MoreSheets.jsx";
+import { Wheel } from "../ui/charts.jsx";
+import { CoinIcon } from "../ui/kit.jsx";
 
 function ArtCards() {
   return (
-    <svg viewBox="0 0 260 210" width="260" height="210" aria-hidden="true">
+    <svg viewBox="0 0 280 220" width="280" height="220" aria-hidden="true">
       <defs>
-        <linearGradient id="oa" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stopColor="#4F46E5" /><stop offset="1" stopColor="#8B7CFF" /></linearGradient>
-        <linearGradient id="ob" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stopColor="#0B8F72" /><stop offset="1" stopColor="#34D9AE" /></linearGradient>
-        <linearGradient id="oc" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stopColor="#E8434F" /><stop offset="1" stopColor="#FF9B85" /></linearGradient>
+        <linearGradient id="oa" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stopColor="#121215" /><stop offset="1" stopColor="#3a3a44" /></linearGradient>
+        <linearGradient id="ob" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stopColor="#f0d283" /><stop offset="1" stopColor="#9b7426" /></linearGradient>
+        <linearGradient id="oc" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stopColor="#06372a" /><stop offset="1" stopColor="#1f8465" /></linearGradient>
+        <linearGradient id="sheen" x1="0" x2="1" y1="0" y2="0"><stop offset=".3" stopColor="#fff" stopOpacity="0" /><stop offset=".5" stopColor="#fff" stopOpacity=".16" /><stop offset=".7" stopColor="#fff" stopOpacity="0" /></linearGradient>
       </defs>
-      <ellipse cx="130" cy="196" rx="96" ry="9" fill="var(--line)" />
-      <g transform="rotate(-12 130 110)"><rect x="40" y="56" width="170" height="107" rx="16" fill="url(#oc)" /></g>
-      <g transform="rotate(-4 130 110)"><rect x="44" y="60" width="170" height="107" rx="16" fill="url(#ob)" /></g>
-      <rect x="48" y="66" width="170" height="107" rx="16" fill="url(#oa)" />
-      <rect x="66" y="104" width="30" height="22" rx="5" fill="#F7E7A8" />
-      <rect x="66" y="146" width="74" height="7" rx="3.5" fill="#fff" opacity=".75" />
-      <rect x="66" y="82" width="56" height="8" rx="4" fill="#fff" opacity=".9" />
-      <circle cx="196" cy="58" r="22" fill="#FFC15A" />
-      <path d="M186 58l7 7 13-14" fill="none" stroke="#fff" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
-}
-function ArtBell() {
-  return (
-    <svg viewBox="0 0 260 210" width="260" height="210" aria-hidden="true">
-      <ellipse cx="130" cy="196" rx="90" ry="9" fill="var(--line)" />
-      <rect x="54" y="40" width="152" height="140" rx="22" fill="var(--surface)" stroke="var(--line)" strokeWidth="3" />
-      <rect x="54" y="40" width="152" height="38" rx="22" fill="#5B4BFF" />
-      <rect x="54" y="60" width="152" height="18" fill="#5B4BFF" />
-      {[0, 1, 2, 3, 4].map((c) => [0, 1, 2].map((r) => <rect key={`${c}${r}`} x={70 + c * 26} y={92 + r * 26} width="18" height="18" rx="5" fill={c === 3 && r === 1 ? "#E8434F" : "var(--surface-2)"} />))}
-      <circle cx="200" cy="52" r="28" fill="#FFC15A" />
-      <path d="M200 38c-8 0-13 6-13 13v8l-4 5h34l-4-5v-8c0-7-5-13-13-13z" fill="#fff" />
-      <circle cx="200" cy="68" r="4" fill="#fff" />
+      <ellipse cx="140" cy="206" rx="104" ry="8" fill="#1a1a1e" />
+      <g transform="rotate(-14 140 118)"><rect x="46" y="62" width="180" height="114" rx="14" fill="url(#oc)" /></g>
+      <g transform="rotate(-6 140 118)"><rect x="50" y="64" width="180" height="114" rx="14" fill="url(#ob)" /></g>
+      <rect x="54" y="70" width="180" height="114" rx="14" fill="url(#oa)" stroke="#3a3a42" />
+      <rect x="54" y="70" width="180" height="114" rx="14" fill="url(#sheen)" />
+      <rect x="72" y="108" width="30" height="22" rx="4" fill="#d9b45c" />
+      <rect x="72" y="88" width="64" height="7" rx="3.5" fill="#f5f4ef" opacity=".85" />
+      <rect x="72" y="156" width="88" height="7" rx="3.5" fill="#f5f4ef" opacity=".5" />
+      <circle cx="226" cy="66" r="24" fill="#3ddc84" />
+      <path d="M215 66l8 8 14-15" fill="none" stroke="#04140b" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }
 function ArtCoins() {
   return (
-    <svg viewBox="0 0 260 210" width="260" height="210" aria-hidden="true">
-      <ellipse cx="130" cy="196" rx="90" ry="9" fill="var(--line)" />
-      <path d="M96 60h68v34c0 22-15 38-34 38s-34-16-34-38z" fill="#F5A524" />
-      <path d="M96 70H78c0 22 10 34 22 36M164 70h18c0 22-10 34-22 36" fill="none" stroke="#F5A524" strokeWidth="8" strokeLinecap="round" />
-      <rect x="118" y="130" width="24" height="26" fill="#D98A0B" />
-      <rect x="96" y="154" width="68" height="16" rx="6" fill="#B45309" />
-      <path d="M130 76l6 12 13 2-9 9 2 13-12-6-12 6 2-13-9-9 13-2z" fill="#fff" opacity=".9" />
-      {[[52, 150], [206, 140], [190, 176], [66, 182]].map(([x, y], i) => (
-        <g key={i}><circle cx={x} cy={y} r="13" fill="#FFC15A" /><circle cx={x} cy={y} r="7" fill="none" stroke="#fff" strokeWidth="2.5" opacity=".8" /></g>
-      ))}
-    </svg>
+    <div style={{ position: "relative", width: 240, height: 220 }} aria-hidden="true">
+      <div style={{ position: "absolute", left: 50, top: 20 }}><CoinIcon size={140} /></div>
+      <div style={{ position: "absolute", left: 6, top: 136, opacity: 0.85 }}><CoinIcon size={56} /></div>
+      <div style={{ position: "absolute", right: 0, top: 150, opacity: 0.7 }}><CoinIcon size={44} /></div>
+      <div style={{ position: "absolute", right: 22, top: 8, opacity: 0.6 }}><CoinIcon size={30} /></div>
+    </div>
   );
+}
+function ArtWheel() {
+  return <div style={{ width: 220, height: 220 }} aria-hidden="true"><Wheel /></div>;
 }
 
 const SLIDES = [
-  { art: ArtCards, h: "All your credit cards, in one place", p: "Due dates, bills, limits and spends, all on one screen." },
-  { art: ArtBell, h: "Say goodbye to late fees", p: "Reminders before every due date, on your calendar and WhatsApp too." },
-  { art: ArtCoins, h: "The right card for every spend", p: `${APP.name} tells you which card earns the most. Pay on time and earn ${APP.coins}.` },
+  { art: ArtCards, h: "Every credit card bill, in one place", p: "See every due date and amount on one screen, and stop paying late fees." },
+  { art: ArtCoins, h: "Pay on time. Get rewarded.", p: `Earn 1 ${APP.coins.replace(/s$/, "")} for every rupee you pay by the due date.` },
+  { art: ArtWheel, h: "Scratch, spin, win", p: "Every payment brings a scratch card. Spin the jackpot for up to 10,000 coins." },
 ];
 
 export default function Onboarding() {
@@ -91,7 +79,8 @@ export default function Onboarding() {
     }
   }
   function finish(demo) {
-    setProfile({ onboarded: true, consentAt: new Date().toISOString(), name: name.trim().slice(0, 30) });
+    const now = new Date().toISOString();
+    setProfile({ onboarded: true, consentAt: now, since: now, name: name.trim().slice(0, 30) });
     if (demo) loadDemo();
     else setTimeout(() => useNav.getState().open("card"), 350);
   }
@@ -104,14 +93,14 @@ export default function Onboarding() {
           {step === 0 && (
             <>
               <div className="row between">
-                <b style={{ fontSize: 20, letterSpacing: "-0.02em" }}>{APP.name}</b>
+                <b className="serif" style={{ fontSize: 26 }}>{APP.name}</b>
                 <button className="link" onClick={() => setStep(1)}>Skip</button>
               </div>
               <div className="ob-art"><S.art /></div>
               <h1>{S.h}</h1>
               <p className="lead">{S.p}</p>
               <div className="dots">{SLIDES.map((_, i) => <i key={i} className={i === slide ? "on" : ""} />)}</div>
-              <button className="btn block" onClick={() => (slide < SLIDES.length - 1 ? setSlide(slide + 1) : setStep(1))}>{slide < SLIDES.length - 1 ? "Next" : "Get started"}</button>
+              <button className="pop block" onClick={() => (slide < SLIDES.length - 1 ? setSlide(slide + 1) : setStep(1))}>{slide < SLIDES.length - 1 ? "Next" : "Get started"}</button>
             </>
           )}
           {step === 1 && (
@@ -121,23 +110,23 @@ export default function Onboarding() {
                 <p className="lead">Your first name is enough.</p>
                 <input className="input" style={{ marginTop: 24, fontSize: 20, minHeight: 60 }} autoFocus maxLength={30} placeholder="e.g. Rakesh" aria-label="Your name" value={name} onChange={(e) => setName(e.target.value)} onKeyDown={(e) => e.key === "Enter" && name.trim() && setStep(2)} />
               </div>
-              <button className="btn block" disabled={!name.trim()} onClick={() => setStep(2)}>Next</button>
+              <button className="pop block" disabled={!name.trim()} onClick={() => setStep(2)}>Next</button>
             </>
           )}
           {step === 2 && (
             <>
               <div style={{ flex: 1 }}>
-                <span className="ic" style={{ width: 56, height: 56, borderRadius: 18, background: "var(--mint-soft)", color: "var(--mint)", marginTop: 24 }}><ShieldCheck size={28} /></span>
-                <h1 style={{ marginTop: 16 }}>Your data stays on your phone</h1>
+                <span className="ic" style={{ width: 56, height: 56, marginTop: 24, color: "var(--green)" }}><ShieldCheck size={28} /></span>
+                <h1 style={{ marginTop: 18 }}>Your data stays on your phone</h1>
                 <div className="stack" style={{ marginTop: 18 }}>
                   {[
-                    "We only save the bank name, card name, last 4 digits, dates, spends and reward rates.",
+                    "We only save the bank name, card name, last 4 digits, due dates, bills and payments.",
                     "We never ask for your full card number, CVV, PIN or OTP.",
                     "Everything stays on this phone. Nothing is sent to a server.",
                     "You can back up or delete everything from Profile at any time.",
                   ].map((t) => (
                     <div key={t} className="row" style={{ alignItems: "flex-start" }}>
-                      <Check size={20} color="var(--mint)" style={{ flex: "none", marginTop: 2 }} />
+                      <Check size={20} color="var(--green)" style={{ flex: "none", marginTop: 2 }} />
                       <span className="muted">{t}</span>
                     </div>
                   ))}
@@ -147,7 +136,7 @@ export default function Onboarding() {
                   <span>I understand and agree to my data being stored this way.</span>
                 </label>
               </div>
-              <button className="btn block" disabled={!agree} onClick={() => setStep(3)}>Next</button>
+              <button className="pop block" disabled={!agree} onClick={() => setStep(3)}>Next</button>
             </>
           )}
           {step === 3 && (
@@ -160,17 +149,17 @@ export default function Onboarding() {
                 </div>
                 <PinPad value={pin} onChange={onPin} />
               </div>
-              <button className="btn block ghost" style={{ marginTop: 16 }} onClick={() => setStep(4)}>Later</button>
+              <button className="btn block" style={{ marginTop: 16 }} onClick={() => setStep(4)}>Later</button>
             </>
           )}
           {step === 4 && (
             <>
               <div className="ob-art"><ArtCards /></div>
               <h1>You're all set{name.trim() ? `, ${name.trim().split(" ")[0]}` : ""}!</h1>
-              <p className="lead">Add your first card, or explore the app with sample data.</p>
+              <p className="lead">Add your first card, or explore {APP.name} with sample cards and test payments.</p>
               <div className="stack" style={{ marginTop: 24 }}>
-                <button className="btn block" onClick={() => finish(false)}>Add my first card</button>
-                <button className="btn block ghost" onClick={() => finish(true)}>Explore with sample data</button>
+                <button className="pop block" onClick={() => finish(false)}>Add my first card</button>
+                <button className="btn block" onClick={() => finish(true)}>Explore with sample cards</button>
               </div>
             </>
           )}

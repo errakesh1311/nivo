@@ -11,6 +11,7 @@ export const compact = (v) => {
   if (a >= 1e4) return "₹" + t(v / 1e3) + "k";
   return rupee(v);
 };
+export const n0 = (v) => Math.round(v || 0).toLocaleString("en-IN");
 export const pct = (r) => `${+(+r).toFixed(2)}%`;
 export const fmtD = (d) => d.toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" });
 export const fmtS = (d) => d.toLocaleDateString("en-IN", { day: "numeric", month: "short" });
