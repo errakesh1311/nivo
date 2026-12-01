@@ -211,3 +211,23 @@ test("sample data: dues spread, coins and a clean round trip", () => {
   assert.equal(L.tierOf(L.lifetime(d.payments, d.coinLog)).id, "silver");
   assert.deepEqual(L.cleanState(JSON.parse(JSON.stringify(d))), d);
 });
+
+test("phone reminder plan for the Android app", () => {
+  const t = D(2026, 12, 1), now = new Date(2026, 11, 1, 12, 0);
+  const a = card({ id: "a", due: 4, rem: 3 }), s = card({ id: "s", due: 6, demo: true });
+  const bills = { a: { "2026-12-04": { amount: 18450, paid: 0 }, "2027-01-04": { amount: 900, paid: 900, paidOn: "2026-12-20" } } };
+  const plan = L.reminderPlan([a, s], bills, t, now);
+  // Dec 1 10:00 already passed; Dec 4 09:00, then the paid January cycle is skipped, then Feb (Feb 1 10:00, Feb 4 09:00)
+  assert.deepEqual(plan.map((x) => [x.title, x.at.getMonth() + 1, x.at.getDate(), x.at.getHours()]), [
+    ["Bill due today", 12, 4, 9],
+    ["Bill due in 3 days", 2, 1, 10],
+    ["Bill due today", 2, 4, 9],
+  ]);
+  assert.match(plan[0].body, /₹18,450/);
+  assert.ok(plan.every((x) => Number.isInteger(x.id) && x.id > 0 && x.id < 2 ** 31));
+  assert.equal(new Set(plan.map((x) => x.id)).size, plan.length);
+  // an overdue bill gets a nudge tomorrow morning
+  const late = L.reminderPlan([a], { a: { "2026-12-04": { amount: 500, paid: 0 } } }, D(2026, 12, 6), new Date(2026, 11, 6, 8));
+  assert.equal(late[0].title, "Bill overdue");
+  assert.deepEqual([late[0].at.getDate(), late[0].at.getHours()], [7, 10]);
+});

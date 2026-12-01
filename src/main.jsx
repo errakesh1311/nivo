@@ -4,6 +4,7 @@ import "./styles.css";
 import "./lib/install.js";
 import App from "./App.jsx";
 import { useNav } from "./nav.js";
+import { isNative, setupNative } from "./lib/native.js";
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>
@@ -11,8 +12,10 @@ createRoot(document.getElementById("root")).render(
   </StrictMode>,
 );
 
-// Offline support and "new version" prompt (production builds only).
-if ("serviceWorker" in navigator && import.meta.env.PROD) {
+setupNative();
+
+// Offline support and "new version" prompt (website, production builds only).
+if ("serviceWorker" in navigator && import.meta.env.PROD && !isNative()) {
   window.addEventListener("load", async () => {
     try {
       const reg = await navigator.serviceWorker.register("/sw.js");

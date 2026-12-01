@@ -4,7 +4,8 @@ import { Gauge as GaugeIcon, Gift, House } from "lucide-react";
 import { useStore } from "./store.js";
 import { useNav, vibrate } from "./nav.js";
 import { useData } from "./hooks.js";
-import { key, reminderSnapshot } from "./lib/core.js";
+import { key, reminderPlan, reminderSnapshot } from "./lib/core.js";
+import { isNative, scheduleReminders } from "./lib/native.js";
 import { notifyDue, saveSnapshot } from "./lib/notify.js";
 import Home from "./screens/Home.jsx";
 import CardDetail from "./screens/CardDetail.jsx";
@@ -59,6 +60,10 @@ export default function App() {
   // Keep the service worker's reminder list fresh; show due reminders while the app is open.
   useEffect(() => {
     const items = reminderSnapshot(d.cards, d.bills, d.t);
+    if (isNative()) {
+      scheduleReminders(profile.notif ? reminderPlan(d.cards, d.bills, d.t) : []);
+      return;
+    }
     saveSnapshot(items);
     if (profile.notif) notifyDue(items, key(d.t));
   }, [d.cards, d.bills, d.t, profile.notif]);

@@ -4,6 +4,7 @@ import { BUREAUS, METHODS, coinsFor, gcalUrl, icsFile, isKey, key, label, nick, 
 import { days, fmtD, fmtS, leftText, n0, ord, rupee } from "../lib/format.js";
 import { checkPin, hashPin, newSalt } from "../lib/pin.js";
 import { enableNotifs, notifState, testNotif } from "../lib/notify.js";
+import { isNative, notifPermission, requestNotif, shareFile, testNativeNotif } from "../lib/native.js";
 import { APP } from "../config.js";
 import { useData } from "../hooks.js";
 import { useStore, uid } from "../store.js";
@@ -12,6 +13,10 @@ import { Skin } from "../screens/Checkout.jsx";
 import { CoinIcon, Field, Seg, SheetHead, Toggle } from "../ui/kit.jsx";
 
 export function download(name, text, type) {
+  if (isNative()) {
+    shareFile(name, text).catch(() => {});
+    return;
+  }
   const url = URL.createObjectURL(new Blob([text], { type }));
   const a = Object.assign(document.createElement("a"), { href: url, download: name });
   document.body.appendChild(a);
@@ -207,11 +212,13 @@ export function ReminderSheet({ cardId }) {
   const say = useNav((s) => s.say);
   const t = today();
   const list = cardId ? cards.filter((c) => c.id === cardId) : cards.filter((c) => !c.demo);
-  const [perm, setPerm] = useState(notifState());
+  const native = isNative();
+  const [perm, setPerm] = useState(native ? "default" : notifState());
+  useEffect(() => { if (native) notifPermission().then(setPerm); }, [native]);
 
   async function toggle(v) {
     if (!v) { setProfile({ notif: false }); return; }
-    const p = await enableNotifs();
+    const p = native ? await requestNotif() : await enableNotifs();
     setPerm(p);
     if (p === "granted") { setProfile({ notif: true }); say("Notifications turned on"); }
     else say(p === "unsupported" ? "Notifications don't work in this browser" : "Notification permission wasn't given");
@@ -228,12 +235,12 @@ export function ReminderSheet({ cardId }) {
           <span className="ic"><BellRing size={19} /></span>
           <div className="grow">
             <div style={{ fontWeight: 700 }}>Phone notifications</div>
-            <div className="tiny">{perm === "unsupported" ? "Not supported in this browser. Try installing the app." : perm === "denied" ? "Allow notifications in your browser settings" : "We'll remind you before each due date"}</div>
+            <div className="tiny">{perm === "unsupported" ? "Not supported in this browser. Try installing the app." : perm === "denied" ? (native ? "Allow notifications for Nivo in your phone settings" : "Allow notifications in your browser settings") : "We'll remind you before each due date"}</div>
           </div>
           <Toggle on={notif && perm === "granted"} onChange={toggle} label="Notifications" />
         </div>
         {notif && perm === "granted" && (
-          <button className="btn block sm" onClick={() => testNotif(APP.name).then(() => say("Test notification sent")).catch(() => say("Couldn't send the notification"))}>
+          <button className="btn block sm" onClick={() => (native ? testNativeNotif(APP.name) : testNotif(APP.name)).then(() => say("Test notification sent")).catch(() => say("Couldn't send the notification"))}>
             Send a test notification
           </button>
         )}
@@ -250,7 +257,7 @@ export function ReminderSheet({ cardId }) {
           </div>
         ))}
         {list.length > 0 && (
-          <button className="btn block" onClick={() => { download(`${APP.name.toLowerCase()}-reminders.ics`, icsFile(list, t), "text/calendar"); say("Calendar file downloaded"); }}>
+          <button className="btn block" onClick={() => { download(`${APP.name.toLowerCase()}-reminders.ics`, icsFile(list, t), "text/calendar"); say(native ? "Choose where to save the calendar file" : "Calendar file downloaded"); }}>
             <Download size={17} /> Calendar file for all cards (.ics)
           </button>
         )}

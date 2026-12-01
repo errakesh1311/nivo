@@ -44,6 +44,15 @@ Hostinger builds `main` (Node.js build: `npm install`, `npm run build`, output `
 
 Install on a phone: open the site in Chrome (Android) and tap **Install app**, or in Safari (iPhone) tap **Share > Add to Home Screen**.
 
+## Android app
+
+The same app ships as an Android APK through [Capacitor](https://capacitorjs.com): the web build is bundled inside the app, so it opens offline from the first launch, with its own icon and splash screen, the phone's back button, phone-native bill reminders (local notifications), haptics, and backups shared through Android's share sheet. Data stays in the app on the phone; Android auto-backup is off.
+
+- **Download:** https://github.com/errakesh1311/nivo/releases/latest/download/nivo.apk (open on the phone, then allow installing apps from the browser).
+- **Builds:** `.github/workflows/android.yml` builds a signed APK on GitHub Actions for every change to the app and publishes it as the latest release. The version code is the run number, so each APK installs over the last one.
+- **Signing key:** every APK must be signed with the same key to install over the previous one. The workflow uses `NIVO_KEYSTORE_BASE64` and `NIVO_KEYSTORE_PASSWORD` from the repo's Actions secrets when they are set (do this before a Play Store release); otherwise it creates a preview key once and keeps it in the Actions cache, which GitHub drops after 7 days without a build. If that happens, uninstall the old app before installing the new one (download a backup first).
+- **Icons:** `node scripts/make-android-assets.mjs && npx capacitor-assets generate --android` (Node 24 for the Capacitor CLI).
+
 ## Not in this MVP
 
-Bill payment (needs a Bharat Connect / BBPS partner), automatic statement reading, server sync across devices, Play Store build. See the roadmap board.
+Bill payment (needs a Bharat Connect / BBPS partner), automatic statement reading, server sync across devices, Play Store listing. See the roadmap board.

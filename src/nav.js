@@ -1,4 +1,6 @@
 import { create } from "zustand";
+import { Capacitor } from "@capacitor/core";
+import { Haptics, ImpactStyle } from "@capacitor/haptics";
 
 // UI state: tabs, pushed screens, one sheet at a time, toasts.
 // Pushed screens and sheets add a browser history entry so the phone's back button closes them.
@@ -69,6 +71,12 @@ if (typeof window !== "undefined") {
 
 export const vibrate = (ms = 10) => {
   try {
+    if (Capacitor.isNativePlatform()) {
+      const total = Array.isArray(ms) ? ms.filter((_, i) => i % 2 === 0).reduce((a, b) => a + b, 0) : ms;
+      if (total <= 12) Haptics.impact({ style: ImpactStyle.Light }).catch(() => {});
+      else Haptics.vibrate({ duration: Math.min(total, 120) }).catch(() => {});
+      return;
+    }
     navigator.vibrate?.(ms);
   } catch {
     /* not supported */

@@ -4,6 +4,7 @@ import { APP } from "../config.js";
 import { dueNow, key, nextDue, nick, owed, payTarget } from "../lib/core.js";
 import { fmtD, fmtS, hello, initials, leftText, n0, plural, rupee } from "../lib/format.js";
 import { useInstall } from "../lib/install.js";
+import { isNative } from "../lib/native.js";
 import { useCount, useData } from "../hooks.js";
 import { useStore } from "../store.js";
 import { useNav } from "../nav.js";
@@ -60,7 +61,7 @@ export default function Home() {
   const asks = d.dues.filter((s) => s.ask && !s.overdue);
   const payable = d.dues.filter((s) => s.overdue || (!s.paid && owed(s.b) != null));
   const noAmount = d.dues.find((s) => !s.overdue && !s.paid && owed(s.b) == null);
-  const showInstall = !inst.standalone && !profile.installHidden && (inst.canPrompt || inst.ios);
+  const showInstall = !isNative() && !inst.standalone && !profile.installHidden && (inst.canPrompt || inst.ios);
   const first = String(profile.name || "").trim().split(/\s+/)[0];
   const scores = [...d.scores].sort((a, b) => (a.date < b.date ? -1 : 1));
   const last = scores[scores.length - 1], prev = scores[scores.length - 2];

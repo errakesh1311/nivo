@@ -1,0 +1,105 @@
+# Builds the Nivo Android app (APK) and publishes it as the latest GitHub release.
+# Download link that always points at the newest build:
+#   https://github.com/errakesh1311/nivo/releases/latest/download/nivo.apk
+name: Android app
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "src/**"
+      - "public/**"
+      - "android/**"
+      - "index.html"
+      - "package.json"
+      - "package-lock.json"
+      - "capacitor.config.json"
+      - ".github/workflows/android.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-apk
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Build the web app
+        run: |
+          npm ci
+          npm run build
+
+      - name: Copy it into the Android project
+        run: npx cap sync android
+
+      # Every APK must be signed with the same key, or a new one won't install over the old
+      # one (and the user's data). A key kept in the repo's Actions secrets wins; otherwise one
+      # is made once and kept in the Actions cache.
+      - name: Restore the signing key
+        uses: actions/cache@v4
+        with:
+          path: ~/.nivo-keystore
+          key: nivo-signing-key-v1
+
+      - name: Prepare the signing key
+        env:
+          KEYSTORE_B64: ${{ secrets.NIVO_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.NIVO_KEYSTORE_PASSWORD }}
+        run: |
+          mkdir -p ~/.nivo-keystore
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > ~/.nivo-keystore/release.jks
+            echo "NIVO_KEYSTORE=$HOME/.nivo-keystore/release.jks" >> "$GITHUB_ENV"
+            echo "NIVO_KEYSTORE_PASSWORD=$KEYSTORE_PASSWORD" >> "$GITHUB_ENV"
+          else
+            if [ ! -f ~/.nivo-keystore/nivo.jks ]; then
+              keytool -genkeypair -keystore ~/.nivo-keystore/nivo.jks -storepass nivo-preview -keypass nivo-preview \
+                -alias nivo -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Nivo, O=Nivo, C=IN"
+            fi
+            echo "NIVO_KEYSTORE=$HOME/.nivo-keystore/nivo.jks" >> "$GITHUB_ENV"
+            echo "NIVO_KEYSTORE_PASSWORD=nivo-preview" >> "$GITHUB_ENV"
+          fi
+          echo "NIVO_KEY_ALIAS=nivo" >> "$GITHUB_ENV"
+
+      - name: Build the APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleRelease 2>&1 | tee ../gradle.log
+          test "${PIPESTATUS[0]}" -eq 0
+
+      - name: Publish the APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp android/app/build/outputs/apk/release/app-release.apk nivo.apk
+          gh release create "android-${{ github.run_number }}" nivo.apk \
+            --title "Nivo for Android, build ${{ github.run_number }}" \
+            --notes "Open this page on your Android phone, download nivo.apk, open it and allow installing apps from your browser. Built from ${{ github.sha }}." \
+            --latest
+
+      # Leaves the end of the build log on the commit, so a failed build can be read without the Actions UI.
+      - name: Report a failed build
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          { echo "Android build failed (run ${{ github.run_number }}). Last lines of the log:"; echo '```'; tail -n 80 gradle.log 2>/dev/null || echo "no gradle log"; echo '```'; } > report.md
+          gh api "repos/${{ github.repository }}/commits/${{ github.sha }}/comments" -F body=@report.md

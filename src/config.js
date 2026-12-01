@@ -5,6 +5,7 @@ export const APP = {
   coins: "Nivo Coins",
   version: "2.0.0",
   board: "https://claude.ai/artifact/MtErWx9fMX9oHz385ANCHg",
+  apk: "https://github.com/errakesh1311/nivo/releases/latest/download/nivo.apk",
 };
 
 // Card skins: [from, to, text, name]. Keys stay stable because saved cards refer to them.

@@ -212,6 +212,31 @@ export const reminderSnapshot = (cards, bills, t) =>
         .map((s) => ({ id: s.c.id + ":" + key(s.overdue.due) + ":late", kind: "late", title: "Bill overdue", body: `${label(s.c)} · pay soon to avoid late fees`, due: key(s.overdue.due), from: key(s.overdue.due) })),
     );
 
+// Reminders the Android app schedules on the phone: for each of your own cards, the next few unpaid
+// due dates get one `rem` days before (10:00) and one on the day (09:00); overdue bills get one tomorrow.
+const notifId = (s) => { let h = 2166136261; for (const ch of s) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } return ((h >>> 0) % 2147483646) + 1; };
+const atTime = (d, hh) => { const x = new Date(d.getFullYear(), d.getMonth(), d.getDate(), hh, 0, 0, 0); return x; };
+const inr = (v) => "₹" + Math.round(v).toLocaleString("en-IN");
+export const reminderPlan = (cards, bills, t, now = new Date(), cycles = 3) => {
+  const out = [];
+  for (const c of cards) {
+    if (c.demo) continue;
+    const st = cardStatus(c, bills, t);
+    if (st.overdue) out.push({ id: notifId(`${c.id}:${key(st.overdue.due)}:late`), at: atTime(addD(t, 1), 10), title: "Bill overdue", body: `${label(c)} · ${inr(st.overdue.owed)} · pay soon to avoid late fees` });
+    let u = st.u;
+    for (let i = 0; i < cycles; i++, u = nextDue(c, u)) {
+      const b = billOf(bills, c, u);
+      if (isPaid(b)) continue;
+      const amt = owed(b);
+      const body = `${label(c)}${amt ? ` · ${inr(amt)}` : ""} · due ${u.getDate()}/${u.getMonth() + 1}`;
+      const early = atTime(addD(u, -c.rem), 10), day = atTime(u, 9);
+      if (early > now) out.push({ id: notifId(`${c.id}:${key(u)}:r`), at: early, title: `Bill due in ${nDays(c.rem)}`, body });
+      if (day > now) out.push({ id: notifId(`${c.id}:${key(u)}:d`), at: day, title: "Bill due today", body });
+    }
+  }
+  return out.sort((a, b) => a.at - b.at).slice(0, 60);
+};
+
 /* ---------- validation (backup restore, storage) ---------- */
 const num = (v, lo, hi) => { if (v === "" || v == null) return null; const n = +v; return Number.isFinite(n) && n >= lo && n <= hi ? n : null; };
 export { num };

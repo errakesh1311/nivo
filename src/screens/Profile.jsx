@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import { BellRing, ChevronRight, Download, FlaskConical, Info, LockKeyhole, Smartphone, Trash2, Upload, Users } from "lucide-react";
+import { isAndroidWeb, isNative } from "../lib/native.js";
 import { APP } from "../config.js";
 import { key, today } from "../lib/core.js";
 import { initials, n0, plural } from "../lib/format.js";
@@ -37,7 +38,7 @@ export default function Profile() {
 
   function backup() {
     download(`${APP.name.toLowerCase()}-backup-${key(today())}.json`, JSON.stringify(exportData(), null, 1), "application/json");
-    say("Backup file downloaded");
+    say(isNative() ? "Choose where to save your backup" : "Backup file downloaded");
   }
   async function restoreFrom(f) {
     try {
@@ -92,7 +93,14 @@ export default function Profile() {
         <div className="list">
           <Row icon={LockKeyhole} t="App lock" s={profile.lock ? "On · 4-digit PIN" : "Off · set a PIN"} onClick={() => open("pin")} />
           <Row icon={BellRing} t="Reminders and notifications" s={profile.notif ? "Notifications on" : "Calendar, WhatsApp, notifications"} onClick={() => open("remind")} />
-          {!inst.standalone && <Row icon={Smartphone} t="Install on your phone" s="Home screen icon, full screen, works offline" onClick={() => (inst.canPrompt ? inst.prompt() : open("install"))} />}
+          {isAndroidWeb() && (
+            <a className="li" href={APP.apk} style={{ textDecoration: "none" }}>
+              <span className="ic"><Smartphone size={19} /></span>
+              <div className="grow"><div className="t">Get the Android app</div><div className="s">Download the {APP.name} APK and install it on this phone</div></div>
+              <ChevronRight className="chev" size={18} />
+            </a>
+          )}
+          {!isNative() && !isAndroidWeb() && !inst.standalone && <Row icon={Smartphone} t="Install on your phone" s="Home screen icon, full screen, works offline" onClick={() => (inst.canPrompt ? inst.prompt() : open("install"))} />}
         </div>
       </section>
 
