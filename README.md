@@ -40,12 +40,9 @@ npx vite preview --port 4173 & node tests/e2e.mjs   # end-to-end test in headles
 
 ## Deploy
 
-The `deploy` branch holds the built `dist/` files. Hostinger serves `nivo.weblytic360.com` from that branch and redeploys on every push.
+Hostinger builds `main` on every push (Node.js build: `npm install`, `npm run build`, output `dist/`) and publishes it to **nivo.weblytic360.com**. Just push to `main`.
 
-```bash
-npm run build
-# copy dist/ into the deploy branch and push it
-```
+Install on a phone: open the site in Chrome (Android) and tap **Install app**, or in Safari (iPhone) tap **Share > Add to Home Screen**.
 
 ## Not in this MVP
 
